@@ -29,7 +29,7 @@
         try{sessionStorage.setItem(storageKey(p),JSON.stringify({id,created:Date.now()}));}catch{}return id;
     }
     function clearAttempt(p){try{sessionStorage.removeItem(storageKey(p));}catch{}}
-    function resetCheckout(){generation++;clearTimeout(pollTimer);checkout?.destroy();checkout=null;byId('tip-checkout').replaceChildren();busy=false;byId('tip-done').disabled=false;}
+    function resetCheckout(){generation++;clearTimeout(pollTimer);checkout?.destroy();checkout=null;byId('tip-checkout').replaceChildren();byId('tip-checkout').classList.remove('express-payment');busy=false;byId('tip-done').disabled=false;}
     function cancel(){if(busy)return;resetCheckout();pending=null;byId('tip-payment').hidden=true;byId('submit-btn').hidden=false;
         byId('tip-options').hidden=!config?.enabled;byId('requester').readOnly=false;byId('note').readOnly=false;setChoice('0');}
     async function stripeScript() {
@@ -52,18 +52,20 @@
     }
     function mountExpress(stripe,data,version,p) {
         const container=byId('tip-checkout');
-        container.innerHTML='<p class="tip-total"></p><div id="tip-wallets"></div><button type="button" id="tip-more" class="btn full">Pay by card or another method</button><div id="tip-card-area" hidden><div id="tip-card"></div><button type="button" id="tip-pay" class="btn primary full space-top"></button></div>';
+        container.classList.add('express-payment');
+        container.innerHTML='<div class="tip-summary"><div><span class="tip-summary-label">Tip to your DJ</span><span class="tip-summary-note">One-time payment</span></div><strong class="tip-total"></strong></div><div class="tip-wallet-section"><p class="tip-method-label">Express pay</p><div id="tip-wallets"></div></div><div id="tip-divider" class="tip-divider"><span>or</span></div><button type="button" id="tip-more" class="tip-card-toggle" aria-expanded="false" aria-controls="tip-card-area"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M2 9h20M6 15h4"/></svg><span>Card or Cash App Pay</span><span class="tip-toggle-arrow" aria-hidden="true">›</span></button><div id="tip-card-area" hidden><div id="tip-card"></div><button type="button" id="tip-pay" class="btn primary full space-top"></button></div><p class="tip-secure"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Secure payment with Stripe</p>';
         const total=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(p.amount/100);
-        container.querySelector('.tip-total').textContent='Tip '+total;
+        container.querySelector('.tip-total').textContent=total;
         byId('tip-pay').textContent='Pay '+total+' tip';
-        const elements=stripe.elements({clientSecret:data.client_secret,appearance:{theme:'stripe',variables:{colorPrimary:'#5b35d5',borderRadius:'10px'}}});
-        const express=elements.create('expressCheckout',{buttonHeight:48,layout:{maxColumns:2,maxRows:3},paymentMethodOrder:['apple_pay','google_pay','link','amazon_pay']});
+        const elements=stripe.elements({clientSecret:data.client_secret,appearance:{theme:'stripe',variables:{colorPrimary:'#1955bd',colorText:'#14213d',colorTextSecondary:'#647089',colorBackground:'#ffffff',borderRadius:'10px',fontFamily:'system-ui, sans-serif',spacingUnit:'4px',gridRowSpacing:'12px',gridColumnSpacing:'12px'}}});
+        const express=elements.create('expressCheckout',{buttonHeight:48,layout:{maxColumns:2,overflow:'never'},buttonType:{applePay:'plain',googlePay:'plain'},paymentMethods:{applePay:'always',googlePay:'always'},paymentMethodOrder:['apple_pay','google_pay','link','amazon_pay']});
         const payment=elements.create('payment',{layout:'tabs',fields:{billingDetails:{address:'if_required'}},wallets:{applePay:'never',googlePay:'never',link:'never'}});
         let cardMounted=false;
-        function showCard(){byId('tip-card-area').hidden=false;byId('tip-more').hidden=true;if(!cardMounted){payment.mount('#tip-card');cardMounted=true;}}
+        function showCard(){byId('tip-card-area').hidden=false;byId('tip-more').hidden=true;byId('tip-more').setAttribute('aria-expanded','true');if(!cardMounted){payment.mount('#tip-card');cardMounted=true;}}
         byId('tip-more').addEventListener('click',showCard);
-        express.on('ready',event=>{if(version!==generation)return;if(!event.availablePaymentMethods||!Object.values(event.availablePaymentMethods).some(Boolean)){byId('tip-wallets').hidden=true;showCard();}});
-        express.on('loaderror',()=>{if(version===generation){byId('tip-wallets').hidden=true;showCard();}});
+        function noWallets(){container.querySelector('.tip-wallet-section').hidden=true;byId('tip-divider').hidden=true;showCard();}
+        express.on('ready',event=>{if(version!==generation)return;if(!event.availablePaymentMethods||!Object.values(event.availablePaymentMethods).some(Boolean))noWallets();});
+        express.on('loaderror',()=>{if(version===generation)noWallets();});
         async function pay(){
             if(busy||version!==generation)return;
             busy=true;byId('tip-pay').disabled=true;byId('tip-done').disabled=true;status('Confirming your tip…');
@@ -100,7 +102,7 @@
         }catch(err){if(version===generation){status(err.message);byId('tip-retry').hidden=/expired|ended|event has changed/i.test(err.message);if(byId('tip-retry').hidden)clearAttempt(p);}}
     }
     async function start(p) {
-        byId('tip-heading').textContent='Request sent. Complete your optional tip below.';byId('tip-description').hidden=false;
+        byId('tip-heading').textContent='Your request is sent. Finish your tip.';byId('tip-description').textContent='Tips are optional and don’t change the song queue.';byId('tip-description').hidden=false;
         pending={...p,attempt:attempt(p)};byId('tip-payment').hidden=false;byId('tip-options').hidden=true;
         byId('submit-btn').hidden=true;byId('change-song').disabled=true;byId('requester').readOnly=true;byId('note').readOnly=true;
         await mount();

@@ -8,6 +8,29 @@
 .tip-payment {min-width:0;padding-top:8px}
 .tip-payment .tip-status {margin:12px 0;line-height:1.5}
 .tip-payment #tip-checkout {background:white;border-radius:14px;overflow:hidden}
+.tip-payment #tip-heading {display:block;font-size:1rem;line-height:1.45;font-weight:600;letter-spacing:-.015em}
+.tip-payment #tip-description {margin:5px 0 18px;font-size:.8rem;line-height:1.5}
+.tip-payment .tip-status:empty {display:none}
+.tip-payment #tip-checkout.express-payment {padding:20px;color:#14213d;border:1px solid #e4e8f0;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.tip-payment #tip-checkout:empty {display:none}
+.tip-summary {display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:20px;margin-bottom:20px;border-bottom:1px solid #e4e8f0}
+.tip-summary-label {display:block;font-size:.875rem;font-weight:600;color:#14213d}
+.tip-summary-note {display:block;margin-top:3px;font-size:.75rem;color:#647089}
+.tip-total {font-size:2rem;font-weight:650;line-height:1.15;letter-spacing:-.055em;color:#14213d;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tip-method-label {margin:0 0 12px;font-size:.75rem;font-weight:600;color:#647089}
+.tip-divider {display:flex;align-items:center;gap:12px;margin:18px 0;color:#7b8496;font-size:.75rem}
+.tip-divider::before,.tip-divider::after {content:'';height:1px;flex:1;background:#e4e8f0}
+.tip-card-toggle {display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:11px 14px;background:#fff;color:#263550;border:1px solid #cdd4e0;border-radius:10px;font-size:.875rem;font-weight:550;text-align:left;transition:background .15s,border-color .15s}
+.tip-card-toggle:hover {background:#f5f7fb;border-color:#8796b0}
+.tip-card-toggle svg {width:20px;height:20px;flex:none;color:#63718a}
+.tip-toggle-arrow {margin-left:auto;font-size:1.5rem;font-weight:400;line-height:1;color:#63718a}
+.tip-secure {display:flex;align-items:center;justify-content:center;gap:5px;margin:16px 0 0;font-size:.7rem;color:#647089}
+.tip-secure svg {width:13px;height:13px;flex:none}
+.tip-payment #tip-pay {min-height:48px;border-radius:10px;font-size:.95rem}
+.tip-payment .actions {justify-content:center;margin-top:10px}
+.tip-payment #tip-done {min-height:44px;border:0;background:transparent;padding:10px 16px;font-size:.85rem;color:var(--muted)}
+.tip-payment #tip-done:hover {color:var(--text);background:rgba(255,255,255,.04)}
+@media(max-width:380px){.tip-payment #tip-checkout.express-payment{padding:16px}.tip-total{font-size:1.75rem}}
 .tip-analytics-heading {display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .tip-analytics-heading h2 {margin:0}
 .tip-event-caption {margin:8px 0 24px}
