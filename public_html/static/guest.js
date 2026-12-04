@@ -5,8 +5,6 @@ let filter = 'queue';
 let searchTimer, searchController, flashTimer;
 let loadVersion = 0;
 let sending = false;
-let embeddedTipsEnabled = false;
-document.addEventListener('ged-tips-enabled',e=>{embeddedTipsEnabled=e.detail;renderLinks();});
 
 function show(id, visible) { $(id).classList.toggle('hidden', !visible); }
 function message(text, bad = false) {
@@ -163,7 +161,7 @@ function renderLinks() {
         {label:'Book Go Event DJ',url:links.booking_url,icon:'booking'},
         {label:'Save Our Contact',url:links.contact_url,icon:'contact'},
         {label:'Leave a Review',url:links.review_url,icon:'review'},
-        {label:'Tip Your DJ',url:embeddedTipsEnabled?'':links.tip_url,icon:'tip'},
+        {label:'Tip Your DJ',url:links.tip_url,icon:'tip'},
         ...(links.custom_links || [])
     ];
     const box = $('guest-link-buttons');

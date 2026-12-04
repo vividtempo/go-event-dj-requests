@@ -8,7 +8,7 @@ const w=dom.window,d=w.document;let paid=false,creates=[],requests=0,complete;
 w.setInterval=()=>0;
 w.Stripe=()=>({createEmbeddedCheckoutPage:async opts=>{complete=opts.onComplete;return {mount:()=>{},destroy:()=>{}};}});
 w.fetch=async(url,opts={})=>{let data;
- if(url==='/api/board')data={state:'open',event:{id:1,name:'Test'},requests:[],active_guests:1,links:{}};
+ if(url==='/api/board')data={state:'open',event:{id:1,name:'Test'},requests:[],active_guests:1,links:{tip_url:'https://example.com/standalone-tip'}};
  else if(url==='/api/tips/config')data={enabled:true,event_id:1,token:'token',publishable_key:'pk_test_fixture'};
  else if(url==='/api/requests'){requests++;data={ok:true,request_id:77};}
  else if(url==='/api/tips/visit')data={ok:true};
@@ -21,6 +21,7 @@ const send=()=>d.getElementById('entry').dispatchEvent(new w.Event('submit',{can
 for(const script of ['icons.js','tracks.js','guest.js','tips.js'])w.eval(readFileSync(new URL(script,root),'utf8'));
 await tick();
 assert.equal(d.getElementById('tip-options').hidden,false);
+assert.equal(d.querySelector('#guest-link-buttons a').href,'https://example.com/standalone-tip','profile tip link remains visible alongside inline checkout');
 assert.equal(d.getElementById('tip-options').closest('form').id,'entry','tip is inside song request form');
 assert.equal(d.getElementById('tip-options').previousElementSibling.querySelector('textarea').id,'note','tip directly follows message');
 assert.equal(d.querySelector('dialog'),null,'no separate modal');
