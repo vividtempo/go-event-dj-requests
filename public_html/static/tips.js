@@ -1,6 +1,6 @@
 (() => {
     const byId=id=>document.getElementById(id);
-    let config=null,eventId=null,checkout=null,generation=0,pending=null,choice='0',pollTimer,busy=false;
+    let config=null,eventId=null,checkout=null,generation=0,pending=null,choice='0',pollTimer,busy=false,returnHandled=false;
     const status=text=>{byId('tip-status').textContent=text;};
     const source=new URLSearchParams(location.search).get('source')==='table-tent'?'table-tent':'';
     const returnedTip=new URLSearchParams(location.search).get('tip_return');
@@ -119,14 +119,16 @@
             config={...c,enabled:c.enabled&&c.event_id===eventId};byId('tip-mode-badge').hidden=c.sandbox===false;byId('tip-options').hidden=!config.enabled;
             document.dispatchEvent(new CustomEvent('ged-tips-enabled',{detail:config.enabled}));
             if(config.enabled)call('/api/tips/visit',{event_id:eventId,source}).catch(()=>{});
-            if(config.enabled&&returnedTip&&!pending&&/^[a-f0-9]{32}$/.test(returnedTip)){
+            if(!returnHandled&&returnedTip&&!pending&&/^[a-f0-9]{32}$/.test(returnedTip)){
+                returnHandled=true;
                 let saved=null;try{saved=JSON.parse(sessionStorage.getItem('ged-tip-return'));}catch{}
-                if(saved&&saved.tipId===returnedTip&&saved.sandbox===(config.sandbox!==false)){
-                    pending=saved;byId('tip-payment').hidden=false;byId('tip-options').hidden=true;byId('submit-btn').hidden=true;
-                    byId('entry').classList.remove('hidden');byId('song-details').classList.remove('hidden');byId('catalog-entry').classList.add('hidden');
-                    byId('change-song').disabled=true;byId('requester').readOnly=true;byId('note').readOnly=true;
-                    await pollPaid(generation);
-                }
+                // The guest-owned server lookup works even after the event closes or
+                // storage is unavailable. The return URL is never proof of payment.
+                pending=saved&&saved.tipId===returnedTip&&saved.sandbox===(config.sandbox!==false)?saved:{tipId:returnedTip};
+                byId('tip-payment').hidden=false;byId('tip-options').hidden=true;byId('submit-btn').hidden=true;
+                byId('entry').classList.remove('hidden');byId('song-details').classList.remove('hidden');byId('catalog-entry').classList.add('hidden');
+                byId('change-song').disabled=true;byId('requester').readOnly=true;byId('note').readOnly=true;
+                await pollPaid(generation);
             }
         }catch{config=null;}
     }

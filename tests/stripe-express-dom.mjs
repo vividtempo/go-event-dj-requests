@@ -32,11 +32,19 @@ async function scenario(wallets){
  release();await tick();assert.doesNotMatch(d.getElementById('tip-status').textContent,/tip is confirmed/,'browser success alone is not proof');
  // Restore the redirect state into a fresh page to exercise real return navigation.
  const saved=w.sessionStorage.getItem('ged-tip-return');w.close();
- const rd=new JSDOM(readFileSync(new URL('guest.html',root),'utf8'),{url:'https://ged.test/requests?tip_return='+ 'a'.repeat(32)+'&payment_intent_client_secret=secret&redirect_status=succeeded',runScripts:'outside-only'});
- const rw=rd.window;rw.setInterval=()=>0;rw.sessionStorage.setItem('ged-tip-return',saved);paid=true;rw.fetch=w.fetch;
- for(const script of ['icons.js','tracks.js','guest.js','tips.js'])rw.eval(readFileSync(new URL(script,root),'utf8'));
- await tick();assert.equal(rw.location.search,'');assert.equal(rw.document.getElementById('song-details').classList.contains('hidden'),false);
- assert.match(rw.document.getElementById('tip-status').textContent,/tip is confirmed/);rw.close();
+ for(const closed of [false,true]){
+  const rd=new JSDOM(readFileSync(new URL('guest.html',root),'utf8'),{url:'https://ged.test/requests?tip_return='+ 'a'.repeat(32)+'&payment_intent_client_secret=secret&redirect_status=succeeded',runScripts:'outside-only'});
+  const rw=rd.window;rw.setInterval=()=>0;if(!closed)rw.sessionStorage.setItem('ged-tip-return',saved);paid=true;
+  rw.fetch=async(url,options)=>{
+   if(closed&&url==='/api/board')return {ok:true,json:async()=>({state:'closed',event:null,requests:[],links:{}})};
+   if(closed&&url==='/api/tips/config')return {ok:true,json:async()=>({enabled:false,event_id:null,sandbox:true})};
+   return w.fetch(url,options);
+  };
+  for(const script of ['icons.js','tracks.js','guest.js','tips.js'])rw.eval(readFileSync(new URL(script,root),'utf8'));
+  await tick();assert.equal(rw.location.search,'');assert.equal(rw.document.getElementById('song-details').classList.contains('hidden'),false);
+  assert.equal(rw.document.getElementById('entry').classList.contains('hidden'),false);
+  assert.match(rw.document.getElementById('tip-status').textContent,/tip is confirmed/,'return works after event closes without saved browser state');rw.close();
+ }
 }
 await scenario(true);await scenario(false);
 console.log('Express UI passed: wallet-first layout, automatic fallback, validation errors, duplicate confirmation, server verification, redirect recovery and URL secret cleanup.');
