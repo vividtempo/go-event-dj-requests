@@ -102,6 +102,13 @@ function renderQueue() {
         const details = [byline];
         if (song.note) details.push(el('p', 'note', song.note));
         const identity = trackIdentity(song, {titleTag:'h3', details});
+        if(song.has_tip){
+            const indicator=el('span','request-tip-indicator');indicator.title='Tip received';
+            indicator.setAttribute('role','img');indicator.setAttribute('aria-label','Tip received');
+            const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
+            const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d','M12 3v18m4-14H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H7');path.setAttribute('fill','none');path.setAttribute('stroke','currentColor');path.setAttribute('stroke-width','2');path.setAttribute('stroke-linecap','round');
+            svg.append(path);indicator.append(svg);identity.querySelector('.song-title').append(indicator);
+        }
 
         const tools = el('div', 'request-tools queue-tools');
         const votes = el('span', 'vote-score', song.votes);

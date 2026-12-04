@@ -133,7 +133,8 @@ if ($method==='GET' && preg_match('#^/api/admin/events/(\d+)/requests$#',$path,$
     admin();
     $id=(int)$m[1];
     if (!sql('SELECT id FROM events WHERE id=?',[$id])->fetch()) err(404,'Event not found.');
-    $queue=['requests'=>queue_rows($id),'active_guests'=>count_active_guests($id)];
+    $rows=queue_rows($id);tip_mark_requests($rows,$id);
+    $queue=['requests'=>$rows,'active_guests'=>count_active_guests($id)];
     push_after_response(); out($queue);
 }
 if ($method==='POST' && preg_match('#^/api/admin/requests/(\d+)/status$#',$path,$m)) {

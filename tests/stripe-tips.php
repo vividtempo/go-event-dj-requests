@@ -24,9 +24,10 @@ $cfg=['app_secret'=>str_repeat('s',64),'base_url'=>'https://requests.example.com
     'enabled'=>true,'publishable_key'=>'pk_test_fixture','secret_key'=>'sk_test_fixture','webhook_secret'=>'whsec_fixture','tax_mode'=>'none']];
 $active=['id'=>1];
 $pdo=new PDO('sqlite::memory:',null,null,[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC]);
-$pdo->exec("CREATE TABLE tips(id TEXT PRIMARY KEY,event_id INTEGER,guest_key TEXT,attempt_key TEXT,request_id INTEGER,guest_name TEXT,amount INTEGER,currency TEXT DEFAULT 'usd',status TEXT DEFAULT 'created',checkout_session TEXT UNIQUE,payment_intent TEXT UNIQUE,refunded_amount INTEGER DEFAULT 0,dispute_status TEXT DEFAULT '',created_at INTEGER,paid_at INTEGER,UNIQUE(event_id,guest_key,attempt_key));
+$pdo->exec("CREATE TABLE tips(id TEXT PRIMARY KEY,livemode INTEGER DEFAULT 0,event_id INTEGER,guest_key TEXT,attempt_key TEXT,request_id INTEGER,guest_name TEXT,amount INTEGER,currency TEXT DEFAULT 'usd',status TEXT DEFAULT 'created',checkout_session TEXT UNIQUE,payment_intent TEXT UNIQUE,refunded_amount INTEGER DEFAULT 0,dispute_status TEXT DEFAULT '',created_at INTEGER,paid_at INTEGER,UNIQUE(event_id,guest_key,attempt_key));
 CREATE TABLE stripe_webhook_events(id TEXT PRIMARY KEY,processed_at INTEGER);
 CREATE TABLE guest_event_visits(event_id INTEGER,guest_key TEXT,first_seen INTEGER,last_seen INTEGER,table_tent INTEGER DEFAULT 0,tip_opened INTEGER DEFAULT 0,PRIMARY KEY(event_id,guest_key));
+CREATE TABLE guest_presence(event_id INTEGER,guest_key TEXT,last_seen INTEGER);
 CREATE TABLE requests(id INTEGER PRIMARY KEY,event_id INTEGER,requester_name TEXT DEFAULT '');
 CREATE TABLE request_submitters(request_id INTEGER PRIMARY KEY,guest_key TEXT);");
 class FixtureHttp implements \Stripe\HttpClient\ClientInterface {
@@ -98,4 +99,15 @@ $a=tip_analytics(1);check($a['visits']['browsers']===1&&$a['visits']['tip_opener
 check($a['qr_requesters']===1&&$a['guests'][0]['requests']===1,'guest request attribution');
 check($a['totals']['gross']===500&&$a['totals']['refunded']===200&&$a['totals']['confirmed_tips']===1,'money totals');
 check(!isset($a['guests'][0]['guest_key']),'internal browser identity not exposed');
+$rows=[['id'=>77],['id'=>1]];tip_mark_requests($rows,1);
+check($rows[0]['has_tip']&&!$rows[1]['has_tip'],'only confirmed tipped song receives indicator');
+check($a['summary']['requests']===2&&$a['summary']['tipped_requests']===1,'event request summary');
+check($a['requesters'][0]['guest_number']===1,'ranking identity matches queue');
+$cfg['stripe']['mode']='live';$cfg['stripe']['publishable_key']='pk_live_fixture';$cfg['stripe']['secret_key']='sk_live_fixture';
+check(tip_keys_match($cfg['stripe']),'matching live key pair');
+$liveSummary=tip_analytics(1);
+check($liveSummary['summary']['total_tips']===0&&$liveSummary['summary']['tipped_requests']===0&&$liveSummary['guests']===[],'sandbox payments excluded from live analytics');
+$rows=[['id'=>77]];tip_mark_requests($rows,1);check(!$rows[0]['has_tip'],'sandbox tip not marked in live queue');
+$liveSession=$s;$liveSession['livemode']=true;
+check(!tip_session_valid(sql('SELECT * FROM tips WHERE id=?',[$id])->fetch(),$liveSession),'live session cannot reconcile sandbox tip');
 echo "$checks Stripe integration checks passed\n";

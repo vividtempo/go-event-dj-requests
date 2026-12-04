@@ -2,31 +2,43 @@
     const panel=document.createElement('section');panel.className='panel tip-analytics';panel.hidden=true;
     document.getElementById('live-tab').append(panel);
     const money=cents=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(cents/100);
+    const quantity=(n,singular)=>n+' '+singular+(n===1?'':'s');
+    const guestName=g=>(g.guest_name||'Guest')+(g.guest_number?' #'+g.guest_number:'');
     let version=0;
+    function ranking(title,guests,type){
+        const section=el('section','tip-ranking');section.append(el('h3','',title));
+        const list=el('ol','tip-leaderboard');
+        if(!guests.length)section.append(el('p','muted small',type==='requests'?'No requesters yet.':'No confirmed tips yet.'));
+        guests.forEach((g,index)=>{
+            const row=el('li','tip-guest');row.hidden=index>=5;
+            const name=el('div','tip-guest-name',guestName(g));
+            if(type==='tips')name.append(el('div','muted small',quantity(g.requests,'request')+' · '+quantity(g.tips,'tip')));
+            row.append(el('span','tip-rank',index+1),name,el('strong','tip-guest-value',type==='requests'?quantity(g.requests,'request'):money(g.gross)));list.append(row);
+        });
+        section.append(list);
+        if(guests.length>5){
+            const more=el('button','btn ghost small','Show all');more.type='button';more.setAttribute('aria-expanded','false');
+            more.addEventListener('click',()=>{const expand=more.getAttribute('aria-expanded')!=='true';more.setAttribute('aria-expanded',String(expand));more.textContent=expand?'Show fewer':'Show all';[...list.children].forEach((row,i)=>row.hidden=!expand&&i>=5);});section.append(more);
+        }
+        return section;
+    }
     document.addEventListener('ged-admin-event',async e=>{
-        const current=++version;const id=e.detail;
+        const current=++version,id=e.detail;
         if(!id){panel.hidden=true;return;}
         try {
             const data=await api('/api/admin/events/'+id+'/tip-analytics');
             if(current!==version)return;
-            panel.replaceChildren(el('h2','','Tips & guest activity'),el('p','muted small','Sandbox data · Unique browsers, not verified people.'));
+            const heading=el('div','tip-analytics-heading');heading.append(el('h2','','Event analytics'),el('span','badge',data.sandbox?'Sandbox':'Live'));
+            panel.replaceChildren(heading,el('p','muted small tip-event-caption','Totals for this event'));
             const metrics=el('div','tip-metrics');
-            for(const [label,value] of [
-                ['Guest browsers',data.visits.browsers],['Table-tent browsers',data.visits.qr_browsers],
-                ['QR browsers requesting',data.qr_requesters],['Browsers selecting a tip',data.visits.tip_openers],
-                ['Confirmed tips',data.totals.confirmed_tips],['Gross tips',money(data.totals.gross)],
-                ['Refunded',money(data.totals.refunded)],['Disputed / at risk',money(data.totals.disputed)],
-                ['After refunds',money(data.totals.gross-data.totals.refunded)]
-            ]){const card=el('div','tip-metric',label);card.append(el('strong','',value));metrics.append(card);}
-            panel.append(metrics,el('p','muted small','Amounts are before Stripe fees. Disputed amounts are shown separately. Guest activity tracking starts when this integration is enabled.'));
-            panel.append(el('h3','','Guests who tipped'));
-            const guests=el('div','tip-guests');
-            if(!data.guests.length)guests.append(el('p','muted','No confirmed tips yet.'));
-            for(const g of data.guests){const row=el('div','tip-guest');
-                const name=el('div','',(g.guest_name||'Guest')+' · '+g.guest_ref);
-                name.append(el('div','muted small',g.requests+' song requests · '+g.tips+' tips'));
-                row.append(name,el('strong','',money(g.gross-g.refunded)));guests.append(row);}
-            panel.append(guests);panel.hidden=false;
+            for(const [label,value,help] of [
+                ['Requests',data.summary.requests,'All songs submitted for this event.'],
+                ['Attendees',data.summary.attendees,'Estimated unique guests using the app. A different browser or cleared cookies counts separately.'],
+                ['Tipped requests',data.summary.tipped_requests,'Distinct song requests with a confirmed tip.'],
+                ['Total tips',money(data.summary.total_tips),'Confirmed tip amounts for this event.']
+            ]){const card=el('div','tip-metric');card.title=help;card.append(el('span','muted small',label),el('strong','',value));metrics.append(card);}
+            const rankings=el('div','tip-rankings');rankings.append(ranking('Top requesters',data.requesters,'requests'),ranking('Top tippers',data.guests,'tips'));
+            panel.append(metrics,rankings);panel.hidden=false;
         } catch { if(current===version)panel.hidden=true; }
     });
 })();

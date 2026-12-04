@@ -36,5 +36,8 @@ send();await tick();assert.equal(requests,2,'pending payment cannot resubmit req
 d.getElementById('tip-done').click();await tick();w.choose(song);d.querySelector('[data-tip-amount="5"]').click();send();await tick();
 assert.equal(creates[0].attempt_key,creates[1].attempt_key,'retry same request reuses unpaid checkout');
 paid=true;complete();await tick();assert.match(d.getElementById('tip-status').textContent,/tip is confirmed/);
+assert.equal(d.getElementById('tip-heading').textContent,'Request sent. Tip confirmed.');
+assert.equal(d.getElementById('tip-description').hidden,true);
+assert.equal(d.getElementById('tip-retry').hidden,true);
 d.getElementById('tip-done').click();await tick();assert.equal(w.gedTips.amount(),0);assert.equal(d.getElementById('note').readOnly,false);
 w.close();console.log('Inline tip UI passed: under-message placement, free requests, custom validation, double-submit protection, song attribution, same-widget payment, retries and confirmation.');

@@ -26,7 +26,7 @@ function tip_save_private(array $config): void {
 }
 function tip_setup_status(): array {
     $c=tip_config();
-    return ['enabled'=>tip_ready(),'sandbox'=>true,'has_publishable_key'=>!empty($c['publishable_key']),
+    return ['enabled'=>tip_ready(),'sandbox'=>!tip_live(),'mode'=>tip_live()?'live':'test','account_name'=>$c['account_name']??'','account_id'=>$c['account_id']??'','has_publishable_key'=>!empty($c['publishable_key']),
         'has_secret_key'=>!empty($c['secret_key']),'has_webhook_secret'=>!empty($c['webhook_secret']),
         'webhook_url'=>rtrim(conf()['base_url'],'/').'/api/stripe/webhook'];
 }
@@ -34,27 +34,40 @@ function tip_setup(array $data): array {
     if(!https())err(400,'Use the HTTPS app address to configure Stripe.');
     $c=tip_config();
     if(($data['action']??'')==='disable'){$c['enabled']=false;tip_save_private($c);return tip_setup_status();}
+    $mode=$data['mode']??($c['mode']??'test');
+    if(!in_array($mode,['test','live'],true))err(400,'Choose sandbox or live mode.');
+    $changingMode=$mode!==($c['mode']??'test');
+    if($changingMode){
+        // Never reuse sandbox keys or a sandbox signing secret for live payments.
+        foreach(['publishable_key','secret_key','webhook_secret','webhook_id','account_id','account_name'] as $key)unset($c[$key]);
+    }
+    $c['mode']=$mode;$live=$mode==='live';
     foreach(['publishable_key','secret_key','webhook_secret'] as $key){
         $v=$data[$key]??'';if(!is_string($v)||strlen($v)>512)err(400,'Invalid key.');
         if(trim($v)!=='')$c[$key]=trim($v);
     }
-    if(!preg_match('/^pk_test_[A-Za-z0-9]+$/D',$c['publishable_key']??'')||!preg_match('/^(sk|rk)_test_[A-Za-z0-9]+$/D',$c['secret_key']??''))err(400,'Use the Go Event DJ sandbox test keys. Live keys are not accepted.');
+    if(!tip_keys_match($c))err(400,$live?'Enter both Go Event DJ live keys (pk_live_ and rk_live_ or sk_live_).':'Enter both Go Event DJ sandbox keys.');
     if(!empty($c['webhook_secret'])&&!preg_match('/^whsec_[A-Za-z0-9]+$/D',$c['webhook_secret']))err(400,'Invalid webhook signing secret.');
     $base=rtrim(conf()['base_url']??'','/');
     if(!str_starts_with($base,'https://'))err(400,'Configure the app HTTPS address first.');
     tip_install_sdk();require_once tip_sdk_file();
     $client=new \Stripe\StripeClient(['api_key'=>$c['secret_key'],'max_network_retries'=>0]);
     $balance=$client->balance->retrieve([]);
-    if($balance->livemode)err(400,'Sandbox mode is required.');
+    if((bool)$balance->livemode!==$live)err(400,'The key does not match the selected payment mode.');
     $account=$client->accounts->retrieve();
-    if($account->id!=='acct_1UinViB3Abgg1wNY')err(400,'These keys belong to another account. Use Go Event DJ sandbox.');
+    if(!$live&&$account->id!=='acct_1UinViB3Abgg1wNY')err(400,'Use the Go Event DJ sandbox account.');
+    if($live&&!$account->charges_enabled)err(400,'Finish activating payments in the Go Event DJ Stripe account, then save again.');
+    if(!empty($c['account_id'])&&$c['account_id']!==$account->id)err(400,'These keys belong to a different Stripe account. Use the account already connected to this app.');
+    $c['account_id']=$account->id;
+    $c['account_name']=$account->business_profile->name??$account->settings->dashboard->display_name??'Go Event DJ';
     db()->exec(file_get_contents(__DIR__.'/../migrations/003-stripe-tips.sql'));
+    tip_mode_schema();
     $c['tax_mode']='none';$c['enabled']=false;tip_save_private($c);
     if(empty($c['webhook_secret'])){
         $hook=$client->webhookEndpoints->create(['url'=>$base.'/api/stripe/webhook','api_version'=>\Stripe\Util\ApiVersion::CURRENT,
-            'description'=>'Go Event DJ sandbox tips','metadata'=>['ged_integration'=>'embedded_tips'],
+            'description'=>$live?'Go Event DJ live tips':'Go Event DJ sandbox tips','metadata'=>['ged_integration'=>'embedded_tips'],
             'enabled_events'=>['checkout.session.completed','checkout.session.async_payment_succeeded','checkout.session.async_payment_failed','checkout.session.expired','charge.refunded','charge.dispute.created','charge.dispute.updated','charge.dispute.closed']],
-            ['idempotency_key'=>'ged-tip-webhook-'.hash('sha256',$base.':'.$account->id)]);
+            ['idempotency_key'=>'ged-tip-webhook-'.hash('sha256',$base.':'.$account->id.':'.$mode)]);
         $c['webhook_secret']=$hook->secret;$c['webhook_id']=$hook->id;
         tip_save_private($c);
     }
@@ -62,8 +75,8 @@ function tip_setup(array $data): array {
     try{
         $host=parse_url($base,PHP_URL_HOST);$found=false;
         foreach($client->paymentMethodDomains->all(['domain_name'=>$host,'limit'=>100])->data as $domain){if($domain->domain_name===$host){$found=true;if(!$domain->enabled)$client->paymentMethodDomains->update($domain->id,['enabled'=>true]);break;}}
-        if(!$found)$client->paymentMethodDomains->create(['domain_name'=>$host],['idempotency_key'=>'ged-tip-domain-'.hash('sha256',$host.':'.$account->id)]);
+        if(!$found)$client->paymentMethodDomains->create(['domain_name'=>$host],['idempotency_key'=>'ged-tip-domain-'.hash('sha256',$host.':'.$account->id.':'.$mode)]);
     }catch(Throwable $e){$walletNote='Cards are ready. Wallet domain registration needs attention in Stripe payment method settings.';}
     $c['enabled']=true;tip_save_private($c);
-    return tip_setup_status()+['message'=>'Sandbox tips are enabled. Use test card numbers only.','wallet_note'=>$walletNote];
+    return tip_setup_status()+['message'=>$live?'Live tips are enabled. Guests can make real payments.':'Sandbox tips are enabled. Use test cards only.','wallet_note'=>$walletNote];
 }

@@ -71,12 +71,12 @@
             </div>
             <div id="tip-custom" class="field" hidden><label for="tip-amount">Custom tip (USD)</label><input id="tip-amount" inputmode="decimal" value="5" maxlength="6" aria-describedby="tip-amount-hint"><p class="small muted" id="tip-amount-hint">Enter $1–$500.</p></div>
             <p class="small muted">Approve your tip after sending your request. Tips don’t guarantee a song or change the queue.</p>
-            <p class="badge">Sandbox · Test payments only</p>
+            <p id="tip-mode-badge" class="badge">Sandbox · Test payments only</p>
           </fieldset>
           <button class="btn primary full" id="submit-btn" disabled>Send Request</button>
           <div id="tip-payment" class="tip-payment" hidden>
-            <strong>Request sent. Complete your optional tip below.</strong>
-            <p class="small muted">Your payment is linked to this request and event. The DJ can see your tip alongside this browser’s activity.</p>
+            <strong id="tip-heading">Request sent. Complete your optional tip below.</strong>
+            <p id="tip-description" class="small muted">Your tip is optional and does not guarantee your song will be played.</p>
             <div id="tip-status" class="tip-status" role="status" aria-live="polite"></div>
             <div id="tip-checkout"></div>
             <div class="actions space-top"><button type="button" class="btn" id="tip-retry" hidden>Try loading payment again</button><button type="button" class="btn ghost" id="tip-done">Return to requests</button></div>

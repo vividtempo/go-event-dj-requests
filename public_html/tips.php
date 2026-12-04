@@ -7,8 +7,8 @@ if($path==='/api/admin/stripe'&&$method==='GET'){
 }
 if($path==='/api/admin/stripe'&&$method==='POST'){
     admin(true);require_once dirname(__DIR__).'/private/stripe_setup.php';
-    try{out(tip_setup(input()));}catch(\Stripe\Exception\AuthenticationException $e){err(400,'Stripe rejected this sandbox key. Check the key and try again.');}
-    catch(Throwable $e){error_log('Stripe setup failed: '.get_class($e));err(503,'Stripe setup could not finish. Check the sandbox key permissions or server logs; saved keys remain private.');}
+    try{out(tip_setup(input()));}catch(\Stripe\Exception\AuthenticationException $e){err(400,'Stripe rejected this key. Check the selected mode and key.');}
+    catch(Throwable $e){error_log('Stripe setup failed: '.get_class($e));err(503,'Stripe setup could not finish. Check the Stripe key permissions or server logs; saved keys remain private.');}
 }
 if ($path==='/api/tips/config' && $method==='GET') out(tip_options());
 if ($path==='/api/stripe/webhook' && $method==='POST') {
@@ -27,7 +27,7 @@ if ($path==='/api/tips/checkout' && $method==='POST') out(tip_create(input(),tip
 if ($method==='GET' && preg_match('#^/api/tips/([a-f0-9]{32})$#D',$path,$m)) {
     tip_require_ready(); $g=guest();
     $tip=sql('SELECT * FROM tips WHERE id=? AND guest_key=?',[$m[1],$g])->fetch();
-    if (!$tip) err(404,'Tip not found.');
+    if (!$tip || (bool)$tip['livemode']!==tip_live()) err(404,'Tip not found.');
     // The status page reads the ledger; only trusted webhook/server reconciliation marks paid.
     out(['status'=>$tip['paid_at']?'paid':$tip['status'],'amount'=>(int)$tip['amount'],'currency'=>$tip['currency']]);
 }

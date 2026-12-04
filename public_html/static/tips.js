@@ -20,7 +20,7 @@
         if(!/^\d+(?:\.\d{1,2})?$/.test(raw))throw Error('Enter a tip with up to two decimal places.');
         const cents=Math.round(Number(raw)*100);if(cents<100||cents>50000)throw Error('Choose a tip from $1 to $500.');return cents;
     }
-    function storageKey(p){return 'ged-tip:'+p.eventId+':'+(p.requestId||'request')+':'+p.amount;}
+    function storageKey(p){return 'ged-tip:'+(config?.sandbox===false?'live':'test')+':'+p.eventId+':'+(p.requestId||'request')+':'+p.amount;}
     function attempt(p) {
         try{const saved=JSON.parse(sessionStorage.getItem(storageKey(p)));if(saved?.created>Date.now()-3540000)return saved.id;}catch{}
         const id=Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');
@@ -40,9 +40,10 @@
     async function pollPaid(version,count=0) {
         if(version!==generation||!pending)return;
         try{const data=await call('/api/tips/'+pending.tipId);if(version!==generation)return;
-            if(data.status==='paid'){status('Thank you! Your '+new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(data.amount/100)+' tip is confirmed.');clearAttempt(pending);return;}}
+            if(data.status==='paid'){byId('tip-heading').textContent='Request sent. Tip confirmed.';byId('tip-description').hidden=true;byId('tip-retry').hidden=true;status('Thank you! Your '+new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(data.amount/100)+' tip is confirmed.');clearAttempt(pending);return;}}
         catch{/* Keep waiting on a temporary connection error. */}
-        status('Confirming your tip… You can return to requests. Please don’t submit another payment.');
+        byId('tip-heading').textContent='Request sent. Confirming your tip…';byId('tip-description').hidden=true;
+        status('You can return to requests while confirmation finishes. Please don’t submit another payment.');
         if(count<20)pollTimer=setTimeout(()=>pollPaid(version,count+1),2000);
         else status('Confirmation is taking longer. Your tip will be recorded when Stripe confirms it. Please don’t pay again.');
     }
@@ -51,7 +52,7 @@
         byId('tip-retry').hidden=true;status('Loading secure payment…');
         try{
             await stripeScript();if(version!==generation)return;
-            const data=await call('/api/tips/checkout',{event_id:p.eventId,amount:p.amount,attempt_key:p.attempt,guest_name:p.name,request_id:p.requestId});
+            const data=await call('/api/tips/checkout',{sandbox:config.sandbox!==false,event_id:p.eventId,amount:p.amount,attempt_key:p.attempt,guest_name:p.name,request_id:p.requestId});
             if(version!==generation)return;p.tipId=data.tip_id;
             if(data.status==='paid'||data.status==='complete'){await pollPaid(version);return;}
             if(data.status!=='open'){clearAttempt(p);throw Error('This payment session ended. Your request was sent; no new tip has been charged.');}
@@ -61,6 +62,7 @@
         }catch(err){if(version===generation){status(err.message);byId('tip-retry').hidden=/expired|ended|event has changed/i.test(err.message);if(byId('tip-retry').hidden)clearAttempt(p);}}
     }
     async function start(p) {
+        byId('tip-heading').textContent='Request sent. Complete your optional tip below.';byId('tip-description').hidden=false;
         pending={...p,attempt:attempt(p)};byId('tip-payment').hidden=false;byId('tip-options').hidden=true;
         byId('submit-btn').hidden=true;byId('change-song').disabled=true;byId('requester').readOnly=true;byId('note').readOnly=true;
         await mount();
@@ -76,7 +78,7 @@
         if(nextEvent===eventId&&config)return;
         if(pending)cancel();eventId=nextEvent;byId('tip-options').hidden=true;
         try{const c=await call('/api/tips/config');if(nextEvent!==eventId)return;
-            config={...c,enabled:c.enabled&&c.event_id===eventId};byId('tip-options').hidden=!config.enabled;
+            config={...c,enabled:c.enabled&&c.event_id===eventId};byId('tip-mode-badge').hidden=c.sandbox===false;byId('tip-options').hidden=!config.enabled;
             document.dispatchEvent(new CustomEvent('ged-tips-enabled',{detail:config.enabled}));
             if(config.enabled)call('/api/tips/visit',{event_id:eventId,source}).catch(()=>{});
         }catch{config=null;}
