@@ -1,8 +1,10 @@
 (() => {
     const byId=id=>document.getElementById(id);
-    let config=null,eventId=null,checkout=null,generation=0,pending=null,choice='0',pollTimer;
+    let config=null,eventId=null,checkout=null,generation=0,pending=null,choice='0',pollTimer,busy=false,returnHandled=false;
     const status=text=>{byId('tip-status').textContent=text;};
     const source=new URLSearchParams(location.search).get('source')==='table-tent'?'table-tent':'';
+    const returnedTip=new URLSearchParams(location.search).get('tip_return');
+    if(returnedTip){const url=new URL(location.href);for(const key of ['payment_intent','payment_intent_client_secret','redirect_status','tip_return'])url.searchParams.delete(key);history.replaceState(null,'',url);}
     async function call(url,body) {
         const res=await fetch(url,{credentials:'same-origin',method:body===undefined?'GET':'POST',
             headers:body===undefined?{}:{'Content-Type':'application/json','X-Tip-Token':config?.token||''},
@@ -27,8 +29,8 @@
         try{sessionStorage.setItem(storageKey(p),JSON.stringify({id,created:Date.now()}));}catch{}return id;
     }
     function clearAttempt(p){try{sessionStorage.removeItem(storageKey(p));}catch{}}
-    function resetCheckout(){generation++;clearTimeout(pollTimer);checkout?.destroy();checkout=null;byId('tip-checkout').replaceChildren();}
-    function cancel(){resetCheckout();pending=null;byId('tip-payment').hidden=true;byId('submit-btn').hidden=false;
+    function resetCheckout(){generation++;clearTimeout(pollTimer);checkout?.destroy();checkout=null;byId('tip-checkout').replaceChildren();busy=false;byId('tip-done').disabled=false;}
+    function cancel(){if(busy)return;resetCheckout();pending=null;byId('tip-payment').hidden=true;byId('submit-btn').hidden=false;
         byId('tip-options').hidden=!config?.enabled;byId('requester').readOnly=false;byId('note').readOnly=false;setChoice('0');}
     async function stripeScript() {
         if(window.Stripe)return;
@@ -40,12 +42,47 @@
     async function pollPaid(version,count=0) {
         if(version!==generation||!pending)return;
         try{const data=await call('/api/tips/'+pending.tipId);if(version!==generation)return;
-            if(data.status==='paid'){byId('tip-heading').textContent='Request sent. Tip confirmed.';byId('tip-description').hidden=true;byId('tip-retry').hidden=true;status('Thank you! Your '+new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(data.amount/100)+' tip is confirmed.');clearAttempt(pending);return;}}
+            if(data.status==='paid'){byId('tip-heading').textContent='Request sent. Tip confirmed.';byId('tip-description').hidden=true;byId('tip-retry').hidden=true;status('Thank you! Your '+new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(data.amount/100)+' tip is confirmed.');clearAttempt(pending);try{sessionStorage.removeItem('ged-tip-return');}catch{}return;}
+            if(data.status==='canceled'||data.status==='expired'){status('This tip was not completed. Your song request is already sent.');return;}}
         catch{/* Keep waiting on a temporary connection error. */}
         byId('tip-heading').textContent='Request sent. Confirming your tip…';byId('tip-description').hidden=true;
         status('You can return to requests while confirmation finishes. Please don’t submit another payment.');
-        if(count<20)pollTimer=setTimeout(()=>pollPaid(version,count+1),2000);
+        if(count<20)pollTimer=setTimeout(()=>pollPaid(version,count+1),3000);
         else status('Confirmation is taking longer. Your tip will be recorded when Stripe confirms it. Please don’t pay again.');
+    }
+    function mountExpress(stripe,data,version,p) {
+        const container=byId('tip-checkout');
+        container.innerHTML='<p class="tip-total"></p><div id="tip-wallets"></div><button type="button" id="tip-more" class="btn full">Pay by card or another method</button><div id="tip-card-area" hidden><div id="tip-card"></div><button type="button" id="tip-pay" class="btn primary full space-top"></button></div>';
+        const total=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(p.amount/100);
+        container.querySelector('.tip-total').textContent='Tip '+total;
+        byId('tip-pay').textContent='Pay '+total+' tip';
+        const elements=stripe.elements({clientSecret:data.client_secret,appearance:{theme:'stripe',variables:{colorPrimary:'#5b35d5',borderRadius:'10px'}}});
+        const express=elements.create('expressCheckout',{buttonHeight:48,layout:{maxColumns:2,maxRows:3},paymentMethodOrder:['apple_pay','google_pay','link','amazon_pay']});
+        const payment=elements.create('payment',{layout:'tabs',fields:{billingDetails:{address:'if_required'}},wallets:{applePay:'never',googlePay:'never',link:'never'}});
+        let cardMounted=false;
+        function showCard(){byId('tip-card-area').hidden=false;byId('tip-more').hidden=true;if(!cardMounted){payment.mount('#tip-card');cardMounted=true;}}
+        byId('tip-more').addEventListener('click',showCard);
+        express.on('ready',event=>{if(version!==generation)return;if(!event.availablePaymentMethods||!Object.values(event.availablePaymentMethods).some(Boolean)){byId('tip-wallets').hidden=true;showCard();}});
+        express.on('loaderror',()=>{if(version===generation){byId('tip-wallets').hidden=true;showCard();}});
+        async function pay(){
+            if(busy||version!==generation)return;
+            busy=true;byId('tip-pay').disabled=true;byId('tip-done').disabled=true;status('Confirming your tip…');
+            try{
+                const submitted=await elements.submit();if(submitted.error)throw submitted.error;
+                if(version!==generation)return;
+                const returnUrl=new URL('/requests',location.origin);returnUrl.searchParams.set('tip_return',p.tipId);
+                try{sessionStorage.setItem('ged-tip-return',JSON.stringify({...p,sandbox:config.sandbox!==false}));}catch{}
+                const result=await stripe.confirmPayment({elements,clientSecret:data.client_secret,confirmParams:{return_url:returnUrl.href},redirect:'if_required'});
+                if(version!==generation)return;
+                if(result.error)throw result.error;
+                // Only the server's verified Stripe response can mark a tip paid.
+                checkout?.destroy();checkout=null;container.replaceChildren();await pollPaid(version);
+            }catch(err){if(version===generation)status(err.message||'Payment could not be confirmed. Retry with the same payment form.');}
+            finally{if(version===generation){busy=false;byId('tip-done').disabled=false;const button=byId('tip-pay');if(button)button.disabled=false;}}
+        }
+        express.on('confirm',pay);byId('tip-pay').addEventListener('click',pay);
+        express.mount('#tip-wallets');
+        return {destroy(){express.destroy();payment.destroy();}};
     }
     async function mount() {
         resetCheckout();const version=generation;const p=pending;
@@ -54,8 +91,9 @@
             await stripeScript();if(version!==generation)return;
             const data=await call('/api/tips/checkout',{sandbox:config.sandbox!==false,event_id:p.eventId,amount:p.amount,attempt_key:p.attempt,guest_name:p.name,request_id:p.requestId});
             if(version!==generation)return;p.tipId=data.tip_id;
-            if(data.status==='paid'||data.status==='complete'){await pollPaid(version);return;}
+            if(data.status==='paid'||data.status==='complete'||data.status==='processing'){await pollPaid(version);return;}
             if(data.status!=='open'){clearAttempt(p);throw Error('This payment session ended. Your request was sent; no new tip has been charged.');}
+            if(data.flow==='express'){checkout=mountExpress(window.Stripe(config.publishable_key),data,version,p);status('');return;}
             const instance=await window.Stripe(config.publishable_key).createEmbeddedCheckoutPage({clientSecret:data.client_secret,
                 onComplete:()=>{checkout?.destroy();checkout=null;pollPaid(version);}});
             if(version!==generation){instance.destroy();return;}checkout=instance;checkout.mount('#tip-checkout');status('');
@@ -73,7 +111,7 @@
         if(choice==='custom')byId('tip-amount').focus();
     });
     byId('tip-retry').addEventListener('click',()=>{if(pending)mount();});
-    byId('tip-done').addEventListener('click',()=>{cancel();document.dispatchEvent(new CustomEvent('ged-tip-finished'));});
+    byId('tip-done').addEventListener('click',()=>{if(busy)return;cancel();document.dispatchEvent(new CustomEvent('ged-tip-finished'));});
     async function update(nextEvent) {
         if(nextEvent===eventId&&config)return;
         if(pending)cancel();eventId=nextEvent;byId('tip-options').hidden=true;
@@ -81,6 +119,17 @@
             config={...c,enabled:c.enabled&&c.event_id===eventId};byId('tip-mode-badge').hidden=c.sandbox===false;byId('tip-options').hidden=!config.enabled;
             document.dispatchEvent(new CustomEvent('ged-tips-enabled',{detail:config.enabled}));
             if(config.enabled)call('/api/tips/visit',{event_id:eventId,source}).catch(()=>{});
+            if(!returnHandled&&returnedTip&&!pending&&/^[a-f0-9]{32}$/.test(returnedTip)){
+                returnHandled=true;
+                let saved=null;try{saved=JSON.parse(sessionStorage.getItem('ged-tip-return'));}catch{}
+                // The guest-owned server lookup works even after the event closes or
+                // storage is unavailable. The return URL is never proof of payment.
+                pending=saved&&saved.tipId===returnedTip&&saved.sandbox===(config.sandbox!==false)?saved:{tipId:returnedTip};
+                byId('tip-payment').hidden=false;byId('tip-options').hidden=true;byId('submit-btn').hidden=true;
+                byId('entry').classList.remove('hidden');byId('song-details').classList.remove('hidden');byId('catalog-entry').classList.add('hidden');
+                byId('change-song').disabled=true;byId('requester').readOnly=true;byId('note').readOnly=true;
+                await pollPaid(generation);
+            }
         }catch{config=null;}
     }
     window.gedTips={amount,start,cancel,isPaying:()=>Boolean(pending)};

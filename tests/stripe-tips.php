@@ -26,6 +26,7 @@ $active=['id'=>1];
 $pdo=new PDO('sqlite::memory:',null,null,[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC]);
 $pdo->exec("CREATE TABLE tips(id TEXT PRIMARY KEY,livemode INTEGER DEFAULT 0,event_id INTEGER,guest_key TEXT,attempt_key TEXT,request_id INTEGER,guest_name TEXT,amount INTEGER,currency TEXT DEFAULT 'usd',status TEXT DEFAULT 'created',checkout_session TEXT UNIQUE,payment_intent TEXT UNIQUE,refunded_amount INTEGER DEFAULT 0,dispute_status TEXT DEFAULT '',created_at INTEGER,paid_at INTEGER,UNIQUE(event_id,guest_key,attempt_key));
 CREATE TABLE stripe_webhook_events(id TEXT PRIMARY KEY,processed_at INTEGER);
+CREATE TABLE tip_reconciliation(tip_id TEXT PRIMARY KEY,checked_at INTEGER DEFAULT 0);
 CREATE TABLE guest_event_visits(event_id INTEGER,guest_key TEXT,first_seen INTEGER,last_seen INTEGER,table_tent INTEGER DEFAULT 0,tip_opened INTEGER DEFAULT 0,PRIMARY KEY(event_id,guest_key));
 CREATE TABLE guest_presence(event_id INTEGER,guest_key TEXT,last_seen INTEGER);
 CREATE TABLE requests(id INTEGER PRIMARY KEY,event_id INTEGER,requester_name TEXT DEFAULT '');
@@ -40,6 +41,10 @@ class FixtureHttp implements \Stripe\HttpClient\ClientInterface {
             $s=['id'=>$id,'object'=>'checkout.session','livemode'=>false,'mode'=>'payment','status'=>'open','payment_status'=>'unpaid','currency'=>'usd',
                 'amount_total'=>$params['line_items'][0]['price_data']['unit_amount'],'client_reference_id'=>$params['client_reference_id'],
                 'metadata'=>$params['metadata'],'client_secret'=>'fixture_secret','payment_intent'=>null];$this->sessions[$id]=$s;
+        } elseif($method==='post'&&$path==='/v1/payment_intents') {
+            $this->params[]=$params;$this->keys[]=$headers;$id='pi_express_'.count($this->intents);
+            $s=['id'=>$id,'object'=>'payment_intent','livemode'=>false,'status'=>'requires_payment_method','currency'=>'usd',
+                'amount'=>(int)$params['amount'],'amount_received'=>0,'metadata'=>$params['metadata'],'client_secret'=>'fixture_secret','latest_charge'=>null];$this->intents[$id]=$s;
         } elseif(str_starts_with($path,'/v1/checkout/sessions/')) $s=$this->sessions[basename($path)];
         elseif(str_starts_with($path,'/v1/payment_intents/')) $s=$this->intents[basename($path)];
         elseif(str_starts_with($path,'/v1/disputes/')) $s=$this->disputes[basename($path)];
@@ -103,6 +108,37 @@ $rows=[['id'=>77],['id'=>1]];tip_mark_requests($rows,1);
 check($rows[0]['has_tip']&&!$rows[1]['has_tip'],'only confirmed tipped song receives indicator');
 check($a['summary']['requests']===2&&$a['summary']['tipped_requests']===1,'event request summary');
 check($a['requesters'][0]['guest_number']===1,'ranking identity matches queue');
+$cfg['stripe']['checkout_flow']='express';unset($cfg['stripe']['webhook_secret']);
+check(tip_ready(),'express does not require a webhook');
+$edata=[...$data,'attempt_key'=>str_repeat('2',32)];$efirst=tip_create($edata,guest());$ecount=count($http->params);
+check(tip_create($edata,guest())===$efirst&&count($http->params)===$ecount,'express retries reuse one intent');
+$ep=$http->params[array_key_last($http->params)];
+check(!isset($ep['receipt_email'])&&!isset($ep['customer'])&&!isset($ep['setup_future_usage']),'no mandatory email, customer or saved payment');
+check($ep['allowed_payment_method_types']===['card','link','amazon_pay','cashapp'],'requested wallet and card methods');
+check(!isset($ep['automatic_payment_methods']),'allowlist cannot be combined with automatic payment methods');
+$etip=sql('SELECT * FROM tips WHERE id=?',[$efirst['tip_id']])->fetch();$eid=$etip['payment_intent'];
+check($etip['checkout_session']===null&&$efirst['flow']==='express','direct PaymentIntent');
+tip_sync_one($etip);check(sql('SELECT paid_at FROM tips WHERE id=?',[$etip['id']])->fetchColumn()===null,'pending is never paid');
+check(!tip_sync_one($etip),'status verification is throttled');
+$http->intents[$eid]['status']='succeeded';$http->intents[$eid]['amount_received']=500;
+tip_intent_reconcile($etip);tip_intent_reconcile($etip);
+check(sql('SELECT paid_at FROM tips WHERE id=?',[$etip['id']])->fetchColumn()!==null,'verified success is recorded without webhook');
+check(tip_create($edata,guest())['status']==='paid','paid intent cannot be created again');
+foreach(['amount'=>501,'amount_received'=>499,'livemode'=>true,'currency'=>'eur'] as $field=>$bad){
+    $before=$http->intents[$eid][$field];$http->intents[$eid][$field]=$bad;
+    try{tip_intent_reconcile($etip);throw new LogicException('Mismatch was accepted');}catch(RuntimeException $e){check(str_contains($e->getMessage(),'mismatch'),'reject tampered '.$field);}
+    $http->intents[$eid][$field]=$before;
+}
+$http->intents[$eid]['metadata']['ged_event_id']='999';
+try{tip_intent_reconcile($etip);throw new LogicException('Mismatch accepted');}catch(RuntimeException $e){check($e->getMessage()==='Payment attribution mismatch','event attribution checked');}
+$http->intents[$eid]['metadata']['ged_event_id']='1';
+$cdata=[...$data,'attempt_key'=>str_repeat('3',32)];$cfirst=tip_create($cdata,guest());
+$ctip=sql('SELECT * FROM tips WHERE id=?',[$cfirst['tip_id']])->fetch();$http->intents[$ctip['payment_intent']]['status']='canceled';
+check(tip_create($cdata,guest())['status']==='canceled','canceled intent not silently replaced');
+$lost=[...$data,'attempt_key'=>str_repeat('4',32)];$lfirst=tip_create($lost,guest());$ltip=sql('SELECT * FROM tips WHERE id=?',[$lfirst['tip_id']])->fetch();
+$http->intents[$ltip['payment_intent']]['status']='succeeded';$http->intents[$ltip['payment_intent']]['amount_received']=500;
+tip_sync_batch();check(sql('SELECT paid_at FROM tips WHERE id=?',[$ltip['id']])->fetchColumn()!==null,'background reconciliation records payment after browser closes');
+unset($cfg['stripe']['checkout_flow']);$cfg['stripe']['webhook_secret']='whsec_fixture';
 $cfg['stripe']['mode']='live';$cfg['stripe']['publishable_key']='pk_live_fixture';$cfg['stripe']['secret_key']='sk_live_fixture';
 check(tip_keys_match($cfg['stripe']),'matching live key pair');
 $liveSummary=tip_analytics(1);
