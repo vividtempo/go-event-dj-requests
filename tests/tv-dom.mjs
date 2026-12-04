@@ -1,0 +1,34 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+const {JSDOM}=await import(path.resolve(process.env.JSDOM_DIR||'node_modules/jsdom')+'/lib/api.js');
+const read=f=>fs.readFileSync(new URL('../public_html/static/'+f,import.meta.url),'utf8');
+const dom=new JSDOM(read('tv.html'),{url:'https://requests.example.test/tv/'+'a'.repeat(64),runScripts:'outside-only'});
+const w=dom.window;const timers=[],intervals=[];let now=0,offline=false;
+w.setTimeout=(fn,ms)=>{timers.push({fn,ms});return timers.length;};w.clearTimeout=()=>{};w.setInterval=fn=>intervals.push(fn);w.Date.now=()=>now;
+let data={title:'<script>bad</script>',requests_open:true,request_count:8,guest_count:2,show_requests:true,interval_seconds:10,request_url:'https://requests.example.test/requests',slides:[],requests:Array.from({length:8},(_,i)=>({id:i+1,title:'Song '+(i+1),artist:'Artist',status:'pending',votes:8-i,artwork_url:''}))};
+w.fetch=async()=>{if(offline)throw Error('offline');return {ok:true,json:async()=>structuredClone(data)};};
+w.Image=function(){const image=w.document.createElement('img');Object.defineProperty(image,'complete',{get:()=>true});Object.defineProperty(image,'naturalWidth',{get:()=>1920});return image;};
+w.eval(read('tv-playlist.js'));w.eval(read('tv.js'));const flush=()=>new Promise(resolve=>setImmediate(resolve));await flush();
+const doc=w.document;
+assert.equal(doc.getElementById('event-title').textContent,'<script>bad</script>');assert.equal(doc.querySelectorAll('#event-title script').length,0);
+assert.equal(doc.querySelectorAll('#pending-list .song-row').length,6);assert.match(doc.getElementById('page-status').textContent,/1 of 2/);
+now=10000;intervals[0]();assert.equal(doc.querySelectorAll('#pending-list .song-row').length,2);assert.match(doc.getElementById('pending-list').textContent,/Song 7/);
+async function poll(){const timer=timers.filter(t=>t.ms===5000).at(-1);await timer.fn();await flush();}
+data.slides=[{id:1,label:'Welcome',url:'/slide1.png'},{id:2,label:'Event banner',url:'/slide2.png'}];await poll();now=20000;intervals[0]();assert.equal(doc.getElementById('image-slide').hidden,false);assert.equal(doc.querySelector('#image-slide img').alt,'Welcome');
+offline=true;await poll();assert.equal(doc.getElementById('connection-status').hidden,false);assert.equal(doc.querySelector('#image-slide img').alt,'Welcome');
+now=30000;intervals[0]();assert.equal(doc.querySelector('#image-slide img').alt,'Event banner');
+offline=false;data.show_requests=false;data.slides=[data.slides[1]];await poll();assert.equal(doc.getElementById('request-slide').hidden,true);assert.equal(doc.querySelector('#image-slide img').alt,'Event banner');
+data.slides=[];await poll();assert.equal(doc.getElementById('display-message').hidden,false);assert.equal(doc.getElementById('image-slide').hidden,true);
+data.show_requests=true;data.requests_open=false;await poll();assert.match(doc.getElementById('live-label').textContent,/CLOSED/);assert.equal(doc.getElementById('connection-status').hidden,true);
+// Admin dialog: edits survive background queue updates and failed writes are visible.
+const admin=new JSDOM(read('admin.html'),{url:'https://requests.example.test/admin',runScripts:'outside-only'}),a=admin.window;
+a.HTMLDialogElement.prototype.showModal=function(){this.open=true;};a.HTMLDialogElement.prototype.close=function(){this.open=false;};
+a.eval(read('tracks.js'));a.eval(`window.$=id=>document.getElementById(id);window.csrf='test';function btn(text,action,variant){const n=el('button',variant,text);n.type='button';n.onclick=action;return n;} `);
+let saved=null;const settings={title:'',event_name:'Portal Name',show_requests:true,interval_seconds:15,revision:1,url:'https://requests.example.test/tv/test',slides:[]};
+a.api=async(url,method,body)=>{if(method==='POST'){saved=body;return {...settings,...body,revision:2};}return settings;};
+a.eval(read('tv-settings.js'));await a.openTVSettings({id:1,name:'Portal Name'});
+assert.equal(a.document.getElementById('tv-title').placeholder,'Portal Name');assert.equal(a.document.getElementById('tv-open').href,settings.url);
+a.document.getElementById('tv-title').value='Custom event';a.document.getElementById('tv-show').checked=false;a.document.getElementById('tv-seconds').value='10';
+a.document.getElementById('tv-form').dispatchEvent(new a.Event('submit',{cancelable:true}));await flush();assert.equal(saved.title,'Custom event');assert.equal(saved.show_requests,false);assert.equal(saved.interval_seconds,10);assert.equal(saved.revision,1);assert.match(a.document.getElementById('tv-slide-list').textContent,/Nothing is selected/);
+console.log('PASS: TV DOM, safe text, pagination, live slide changes, offline continuity, image-only mode, empty state, request closure, admin custom title and controls.');

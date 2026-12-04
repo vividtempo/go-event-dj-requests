@@ -14,7 +14,7 @@ php.mkdir('/app');
 // The WASM filesystem lacks the OpenSSL configuration provided by a normal PHP installation.
 php.mkdir('/root/install/ssl');
 php.writeFile('/root/install/ssl/openssl.cnf','[req]\ndefault_bits=2048\ndistinguished_name=req_dn\n[req_dn]\n');
-for(const f of ['event_controls.php','schedule.php','automation.php','catalog.php','request_queue.php','dj_push.php','tips.php'])php.writeFile('/app/'+f,read(f));
+for(const f of ['event_controls.php','schedule.php','automation.php','catalog.php','request_queue.php','dj_push.php','tips.php','tv.php'])php.writeFile('/app/'+f,read(f));
 php.writeFile('/app/guest_links.php','<?php function guest_links():array{return [];}');
 const mockDb="function db():PDO{static $db;if(!$db)$db=new PDO('sqlite:/app/fixture.db',null,null,[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC]);return $db;}";
 const index=read('index.php').replace(/^function db\(\):PDO[^\n]+/m,mockDb).replace("function sql(string $q,array $args=[]):PDOStatement{","function sql(string $q,array $args=[]):PDOStatement{\$q=str_replace([' FOR UPDATE','INSERT IGNORE','ON DUPLICATE KEY UPDATE last_seen=?','ON DUPLICATE KEY UPDATE direction=?','ON DUPLICATE KEY UPDATE p256dh=?,auth_key=?'],['','INSERT OR IGNORE','ON CONFLICT(event_id,guest_key) DO UPDATE SET last_seen=?','ON CONFLICT(request_id,voter_key) DO UPDATE SET direction=? WHERE direction<>excluded.direction','ON CONFLICT(id) DO UPDATE SET p256dh=?,auth_key=?'],\$q);");
@@ -57,6 +57,7 @@ assert.equal(setup.errors,'');
 php.writeFile('/private/web_push.php',readFileSync(new URL('../private/web_push.php',import.meta.url),'utf8'));
 php.writeFile('/private/stripe_tips.php',readFileSync(new URL('../private/stripe_tips.php',import.meta.url),'utf8'));
 php.writeFile('/private/stripe_setup.php',readFileSync(new URL('../private/stripe_setup.php',import.meta.url),'utf8'));
+php.writeFile('/private/stripe_express.php',readFileSync(new URL('../private/stripe_express.php',import.meta.url),'utf8'));
 async function req(url,method='GET',data,headers={}) {
     const r=await php.run({scriptPath:'/app/index.php',relativeUri:url,method,
         headers:{Host:'requests.goeventdj.com',Cookie:'dj_admin='+dj,'X-CSRF-Token':'fixture-csrf','Content-Type':'application/json',...headers},
@@ -90,7 +91,7 @@ for (const theme of [css, css+'\n/* test updated theme */']) {
         assert.equal(page.errors, '');
         assert.equal(page.httpStatusCode, 200);
         const styles = [...page.text.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map(match => match[1]);
-        assert.deepEqual(styles, ['/static/style.css?v='+hash,...(route==='/qr'?[]:['/static/tips.css?v='+createHash('sha256').update(read('static/tips.css')).digest('hex').slice(0,12)])]);
+        assert.deepEqual(styles, ['/static/style.css?v='+hash,...(route==='/qr'?[]:['/static/tips.css?v='+createHash('sha256').update(read('static/tips.css')).digest('hex').slice(0,12)]),...(route==='/admin'?['/static/tv-settings.css?v='+createHash('sha256').update(read('static/tv-settings.css')).digest('hex').slice(0,12)]:[])]);
         if (route !== '/qr') assert.match(page.text, /src="\/static\/tracks\.js\?v=[a-f0-9]{12}"/);
     }
 }

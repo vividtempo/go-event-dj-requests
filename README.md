@@ -70,3 +70,7 @@ The self-hosted Lottie light SVG player v5.13.0 animates `go-event-dj-logo.json`
 
 See [docs/APP_GUIDE.md](docs/APP_GUIDE.md) for architecture, deployment, guest links, and pending features. See [docs/API.md](docs/API.md) for key setup and n8n POST/PATCH examples. In DJ Settings, create an automation key and configure up to five extra contact/social buttons alongside tips and reviews. The 4 AM automatic closing feature is still on hold.
 
+
+## TV display and image slideshow
+
+Open **TV Display** from an event or its live queue to launch the audience screen, override its title, upload JPEG/PNG slides, and control rotation remotely. See [TV display guide](docs/TV-DISPLAY.md).
