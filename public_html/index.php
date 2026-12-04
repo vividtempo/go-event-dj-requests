@@ -4,7 +4,7 @@ ini_set('display_errors','0');
 header('X-Content-Type-Options: nosniff');
 header('X-Frame-Options: DENY');
 header('Referrer-Policy: strict-origin-when-cross-origin');
-header("Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://api.qrserver.com https://*.mzstatic.com; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'");
+header("Content-Security-Policy: default-src 'self'; script-src 'self' https://js.stripe.com https://*.js.stripe.com https://checkout.stripe.com; style-src 'self'; img-src 'self' data: https://api.qrserver.com https://*.mzstatic.com https://*.stripe.com https://*.link.com; connect-src 'self' https://api.stripe.com https://checkout.stripe.com https://link.com https://*.link.com; frame-src https://js.stripe.com https://*.js.stripe.com https://hooks.stripe.com https://checkout.stripe.com https://link.com https://*.link.com; object-src 'none'; base-uri 'none'; frame-ancestors 'none'");
 $path=parse_url($_SERVER['REQUEST_URI']??'/',PHP_URL_PATH)?:'/'; $method=$_SERVER['REQUEST_METHOD']??'GET';
 if(str_starts_with($path,'/api/')) header('Cache-Control: no-store');
 function err(int $code,string $msg):never{http_response_code($code);header('Content-Type: application/json');echo json_encode(['detail'=>$msg]);exit;}
@@ -32,6 +32,7 @@ require __DIR__.'/automation.php';
 require __DIR__.'/catalog.php';
 require __DIR__.'/dj_push.php';
 require __DIR__.'/request_queue.php';
+require __DIR__.'/tips.php';
 if($path==='/'&&$method==='GET'){header('Location: /requests',true,307);exit;}
 $pages = ['/requests'=>'guest.html', '/admin'=>'admin.html', '/qr'=>'qr.html'];
 if ($method === 'GET' && isset($pages[$path])) {
@@ -150,3 +151,4 @@ if($path==='/api/admin/settings'&&$method==='POST'){admin(true);$d=input();$tip=
 if(($path==='/api/admin/qr-link'||$path==='/api/admin/qr.png')&&$method==='GET'){admin();$base=rtrim(conf()['base_url']??'','/');if(!$base)$base=(https()?'https':'http').'://'.($_SERVER['HTTP_HOST']??'localhost');$url=$base.'/requests';if($path==='/api/admin/qr.png'){header('Location: https://api.qrserver.com/v1/create-qr-code/?size=400x400&data='.rawurlencode($url),true,302);exit;}out(['url'=>$url,'is_configured'=>!empty(conf()['base_url'])]);}
 err(404,'Not found.');
 }catch(Throwable $e){error_log('Go Event DJ app error: '.$e->getMessage());err(503,'Application or database unavailable.');}
+

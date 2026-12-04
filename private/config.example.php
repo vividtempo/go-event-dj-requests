@@ -10,4 +10,14 @@ return [
     // Generate with: php -r 'echo bin2hex(random_bytes(32)), PHP_EOL;'
     'app_secret' => 'REPLACE_WITH_64_HEX_CHARACTERS',
     'base_url' => 'https://YOUR-TEMPORARY-CLOUDWAYS-URL',
+    'stripe' => [
+        // Set up a separate HTTPS staging app and run migration 003 first.
+        // Keep keys in this private config or server environment, never in Git.
+        'enabled' => false,
+        'publishable_key' => getenv('STRIPE_PUBLISHABLE_KEY') ?: '',
+        'secret_key' => getenv('STRIPE_SECRET_KEY') ?: '',
+        'webhook_secret' => getenv('STRIPE_WEBHOOK_SECRET') ?: '',
+        'tax_mode' => 'none', // User confirmed no tax added to these optional tips.
+    ],
 ];
+

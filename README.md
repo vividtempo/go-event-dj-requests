@@ -1,5 +1,7 @@
 # Go Event DJ Song Requests: Cloudways PHP edition
 
+**Sandbox tipping build:** see [docs/STRIPE-TIPS.md](docs/STRIPE-TIPS.md) for the implemented inline tip flow, configuration, tests and outstanding end-to-end checks. Stripe is disabled by default. This working copy is not deployed.
+
 A PHP 8.4 and MySQL/MariaDB conversion of the standalone Python Song Requests app, for Cloudways Flexible Custom PHP apps. This is **not** the Lovable project. The original mobile guest and DJ interfaces are retained. Requires HTTPS before real-world use. Not published or connected to the user's Cloudways server.
 
 ## Layout
@@ -67,3 +69,4 @@ The self-hosted Lottie light SVG player v5.13.0 animates `go-event-dj-logo.json`
 ## App guide and integrations
 
 See [docs/APP_GUIDE.md](docs/APP_GUIDE.md) for architecture, deployment, guest links, and pending features. See [docs/API.md](docs/API.md) for key setup and n8n POST/PATCH examples. In DJ Settings, create an automation key and configure up to five extra contact/social buttons alongside tips and reviews. The 4 AM automatic closing feature is still on hold.
+

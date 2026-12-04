@@ -1,0 +1,16 @@
+.tip-options {padding:0;border:0;min-width:0;margin:4px 0 0}
+.tip-options legend {font-size:1rem;font-weight:700;padding:0}
+.tip-options > p {margin:6px 0 12px}
+.tip-options .tip-amounts {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:12px 0}
+.tip-options .tip-amounts button {padding:12px 5px;min-height:44px}
+.tip-options .tip-amounts button[aria-pressed="true"] {background:#2563eb;color:#fff;border-color:#60a5fa}
+.tip-options [hidden],.tip-options[hidden],.tip-payment[hidden],.tip-payment [hidden],#submit-btn[hidden] {display:none!important}
+.tip-payment {min-width:0;padding-top:8px}
+.tip-payment .tip-status {margin:12px 0;line-height:1.5}
+.tip-payment #tip-checkout {background:white;border-radius:14px;overflow:hidden}
+.tip-analytics .tip-metrics {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.tip-analytics .tip-metric {padding:14px;border-radius:12px;background:#18253a}
+.tip-analytics .tip-metric strong {display:block;font-size:1.5rem;margin-top:8px}
+.tip-analytics .tip-guests {display:grid;gap:10px;margin-top:16px}
+.tip-analytics .tip-guest {display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #334155;padding-bottom:10px}
+@media(max-width:480px){.tip-options .tip-amounts{grid-template-columns:repeat(3,minmax(0,1fr))}.tip-analytics .tip-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}

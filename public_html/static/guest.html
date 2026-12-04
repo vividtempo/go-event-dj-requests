@@ -7,11 +7,13 @@
   <title>Song Requests | Go Event DJ</title>
   <link rel="icon" href="/static/images/favicon-96x96.png">
   <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/tips.css">
   <script defer src="/static/vendor/lottie_light.min.js"></script>
   <script defer src="/static/brand.js"></script>
   <script defer src="/static/icons.js"></script>
   <script defer src="/static/tracks.js"></script>
   <script defer src="/static/guest.js"></script>
+  <script defer src="/static/tips.js"></script>
 </head>
 <body>
 <main class="shell narrow guest-board">
@@ -56,7 +58,29 @@
             <textarea id="note" maxlength="240" rows="2" placeholder=" "></textarea>
             <label for="note">Dedication or Special Note (Optional)</label>
           </div>
+          <fieldset id="tip-options" class="tip-options" hidden>
+            <legend>Add a tip?</legend>
+            <p class="muted small">Optional. Thank you for supporting tonight’s DJ!</p>
+            <div class="tip-amounts" role="group" aria-label="Choose a tip amount">
+              <button type="button" class="btn" data-tip-amount="0" aria-pressed="true">$0</button>
+              <button type="button" class="btn" data-tip-amount="2" aria-pressed="false">$2</button>
+              <button type="button" class="btn" data-tip-amount="5" aria-pressed="false">$5</button>
+              <button type="button" class="btn" data-tip-amount="10" aria-pressed="false">$10</button>
+              <button type="button" class="btn" data-tip-amount="20" aria-pressed="false">$20</button>
+              <button type="button" class="btn" data-tip-amount="custom" aria-pressed="false">Custom</button>
+            </div>
+            <div id="tip-custom" class="field" hidden><label for="tip-amount">Custom tip (USD)</label><input id="tip-amount" inputmode="decimal" value="5" maxlength="6" aria-describedby="tip-amount-hint"><p class="small muted" id="tip-amount-hint">Enter $1–$500.</p></div>
+            <p class="small muted">Approve your tip after sending your request. Tips don’t guarantee a song or change the queue.</p>
+            <p class="badge">Sandbox · Test payments only</p>
+          </fieldset>
           <button class="btn primary full" id="submit-btn" disabled>Send Request</button>
+          <div id="tip-payment" class="tip-payment" hidden>
+            <strong>Request sent. Complete your optional tip below.</strong>
+            <p class="small muted">Your payment is linked to this request and event. The DJ can see your tip alongside this browser’s activity.</p>
+            <div id="tip-status" class="tip-status" role="status" aria-live="polite"></div>
+            <div id="tip-checkout"></div>
+            <div class="actions space-top"><button type="button" class="btn" id="tip-retry" hidden>Try loading payment again</button><button type="button" class="btn ghost" id="tip-done">Return to requests</button></div>
+          </div>
         </div>
         <div class="hidden"><label for="website">Website</label><input id="website" tabindex="-1" autocomplete="off"></div>
       </form>
@@ -76,5 +100,7 @@
   </div>
   <footer class="footer">Go Event DJ · Music requests subject to DJ discretion</footer>
 </main>
+
 </body>
 </html>
+

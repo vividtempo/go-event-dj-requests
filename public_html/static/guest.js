@@ -5,6 +5,8 @@ let filter = 'queue';
 let searchTimer, searchController, flashTimer;
 let loadVersion = 0;
 let sending = false;
+let embeddedTipsEnabled = false;
+document.addEventListener('ged-tips-enabled',e=>{embeddedTipsEnabled=e.detail;renderLinks();});
 
 function show(id, visible) { $(id).classList.toggle('hidden', !visible); }
 function message(text, bad = false) {
@@ -23,8 +25,8 @@ async function api(url, body, signal) {
 }
 
 function updateSubmit() {
-    $('submit-btn').disabled = sending || board.state !== 'open' || !selected;
-    $('change-song').disabled = sending;
+    $('submit-btn').disabled = sending || Boolean(window.gedTips?.isPaying()) || board.state !== 'open' || !selected;
+    $('change-song').disabled = sending || Boolean(window.gedTips?.isPaying());
 }
 
 function stopSearch() {
@@ -161,7 +163,7 @@ function renderLinks() {
         {label:'Book Go Event DJ',url:links.booking_url,icon:'booking'},
         {label:'Save Our Contact',url:links.contact_url,icon:'contact'},
         {label:'Leave a Review',url:links.review_url,icon:'review'},
-        {label:'Tip Your DJ',url:links.tip_url,icon:'tip'},
+        {label:'Tip Your DJ',url:embeddedTipsEnabled?'':links.tip_url,icon:'tip'},
         ...(links.custom_links || [])
     ];
     const box = $('guest-link-buttons');
@@ -202,7 +204,7 @@ function render() {
     const open = board.state === 'open';
     show('loading',false);
     show('board',true);
-    show('entry',open);
+    show('entry',open || Boolean(window.gedTips?.isPaying()));
     updateSubmit();
     show('queue',Boolean(event));
     $('event-name').textContent = event?.name || '';
@@ -217,13 +219,15 @@ function render() {
     }
     if (event) renderSongs();
     renderLinks();
+    document.dispatchEvent(new CustomEvent('ged-board',{detail:board}));
 }
 async function load() {
     const version = ++loadVersion;
     try {
         const next = await api('/api/board');
         if (version !== loadVersion) return;
-        if (next.event?.id !== board.event?.id || next.state !== board.state) {
+        if (next.event?.id !== board.event?.id || (next.state !== board.state && !window.gedTips?.isPaying())) {
+            window.gedTips?.cancel();
             resetEntry(next.event?.id);
             filter = 'queue';
         }
@@ -233,7 +237,9 @@ async function load() {
 }
 $('entry').addEventListener('submit',async e => {
     e.preventDefault();
-    if (sending || board.state !== 'open' || !selected) return;
+    if (sending || window.gedTips?.isPaying() || board.state !== 'open' || !selected) return;
+    let tipAmount=0;
+    try { tipAmount=window.gedTips?.amount()||0; } catch(err) {message(err.message,true);return;}
     const data = {
         event_id: board.event.id, title: selected.title, artist: selected.artist, catalog: selected,
         requester_name: $('requester').value, note: $('note').value, website: $('website').value
@@ -246,12 +252,20 @@ $('entry').addEventListener('submit',async e => {
         filter = result.status === 'played' ? 'played' : 'queue';
         message(result.duplicate ? (result.voted ? 'Already requested. Your vote was added.' : 'That song is already on the board.') : 'Request received. Thanks!');
         rememberRequester(data.event_id, data.requester_name);
+        if (tipAmount>0 && result.request_id) {
+            await window.gedTips.start({eventId:data.event_id,requestId:result.request_id,name:data.requester_name,amount:tipAmount});
+            await load();
+            return;
+        }
+        window.gedTips?.cancel();
         resetEntry(data.event_id);
         if (board.state === 'open') $('lookup').focus({preventScroll: true});
         await load();
     } catch (err) { message(err.message,true); }
     finally { sending = false; updateSubmit(); }
 });
+document.addEventListener('ged-tip-finished',()=>{resetEntry(board.event?.id);load();});
 load();
 setInterval(() => { if (!document.hidden) load(); },12000);
 document.addEventListener('visibilitychange',() => { if (!document.hidden) load(); });
+

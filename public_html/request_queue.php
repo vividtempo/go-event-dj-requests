@@ -134,7 +134,7 @@ function submit_request(array $data): array {
             if ($song['status']!=='played') {
                 $voted=sql('INSERT IGNORE INTO votes(request_id,voter_key,created_at) VALUES(?,?,?)',[$song['id'],$guest,time()])->rowCount()>0;
             }
-            return ['ok'=>true,'duplicate'=>true,'status'=>$song['status'],'voted'=>$voted];
+            return ['ok'=>true,'duplicate'=>true,'request_id'=>(int)$song['id'],'status'=>$song['status'],'voted'=>$voted];
         }
         $limit=$event['song_limit'];
         $minutes=$event['window_minutes'];
@@ -167,3 +167,4 @@ function record_vote(int $requestId,array $data): array {
         return ['ok'=>true,'voted'=>$saved->rowCount()>0,'my_vote'=>$direction];
     });
 }
+

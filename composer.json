@@ -1,0 +1,6 @@
+{
+  "name": "goeventdj/song-request-tips",
+  "description": "Embedded Stripe tips for the Go Event DJ song request app",
+  "require": {"php": ">=8.3", "stripe/stripe-php": "23.1.0"},
+  "config": {"vendor-dir": "private/vendor", "sort-packages": true}
+}

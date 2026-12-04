@@ -48,6 +48,7 @@ async function loadQueue() {
     songs = data.requests;
     renderStats(data.active_guests);
     renderQueue();
+    document.dispatchEvent(new CustomEvent('ged-admin-event',{detail:id}));
 }
 
 function renderStats(activeGuests) {
@@ -143,3 +144,4 @@ $('api-hide').addEventListener('click',clearApiKey);
 
 function renderCustomLinks(links){const box=$('custom-link-fields');box.replaceChildren();for(let i=0;i<5;i++){const row=el('div','grid two');for(const [field,title,placeholder,max] of [['label','Button label',i===0?'Contact / Book me':'e.g. Follow on Instagram',40],['url','Link address','https://…',500]]){const wrap=el('div','field');const label=el('label','',title+' '+(i+1));label.htmlFor=`custom-${field}-${i}`;const input=el('input');input.id=label.htmlFor;input.maxLength=max;input.placeholder=placeholder;input.value=links[i]?.[field]||(i===0&&field==='label'?'Contact / Book me':'');wrap.append(label,input);row.append(wrap);}box.append(row);}}
 function readCustomLinks(){const result=[];for(let i=0;i<5;i++){const url=$(`custom-url-${i}`).value.trim();if(url)result.push({label:$(`custom-label-${i}`).value.trim(),url});}return result;}
+

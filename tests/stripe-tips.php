@@ -1,0 +1,101 @@
+<?php
+declare(strict_types=1);
+require __DIR__.'/../private/stripe-php/init.php';
+class TestHttpError extends RuntimeException {}
+function err(int $status,string $msg): never { throw new TestHttpError($msg,$status); }
+function conf(): array {return $GLOBALS['cfg'];}
+function guest(): string {return str_repeat('a',64);}
+function iphash(): string {return str_repeat('b',64);}
+function rate(string $who,string $action,int $limit,int $window): void {}
+function active(): ?array {return $GLOBALS['active'];}
+function clean(mixed $v,int $max,bool $required=true): string {if(!is_string($v)||strlen($v)>$max)err(400,'Invalid name');return trim($v);}
+function db(): PDO {return $GLOBALS['pdo'];}
+function sql(string $q,array $args=[]): PDOStatement {
+    $q=str_replace([' FOR UPDATE','INSERT IGNORE','GREATEST('],['','INSERT OR IGNORE','MAX('],$q);
+    $q=str_replace('ON DUPLICATE KEY UPDATE last_seen=?,table_tent=MAX(table_tent,?),tip_opened=MAX(tip_opened,?)',
+        'ON CONFLICT(event_id,guest_key) DO UPDATE SET last_seen=?,table_tent=MAX(table_tent,?),tip_opened=MAX(tip_opened,?)',$q);
+    $s=db()->prepare($q);foreach($args as $i=>$v)$s->bindValue($i+1,$v,is_int($v)?PDO::PARAM_INT:($v===null?PDO::PARAM_NULL:PDO::PARAM_STR));$s->execute();return $s;
+}
+function tx(callable $fn): mixed {db()->beginTransaction();try{$r=$fn();db()->commit();return $r;}catch(Throwable $e){db()->rollBack();throw $e;}}
+function check(bool $ok,string $message): void {if(!$ok)throw new RuntimeException($message);$GLOBALS['checks']++;}
+function rejects(callable $fn,int $code): void {try{$fn();throw new RuntimeException('Expected rejection');}catch(TestHttpError $e){check($e->getCode()===$code,'wrong rejection');}}
+$checks=0;
+$cfg=['app_secret'=>str_repeat('s',64),'base_url'=>'https://requests.example.com','stripe'=>[
+    'enabled'=>true,'publishable_key'=>'pk_test_fixture','secret_key'=>'sk_test_fixture','webhook_secret'=>'whsec_fixture','tax_mode'=>'none']];
+$active=['id'=>1];
+$pdo=new PDO('sqlite::memory:',null,null,[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC]);
+$pdo->exec("CREATE TABLE tips(id TEXT PRIMARY KEY,event_id INTEGER,guest_key TEXT,attempt_key TEXT,request_id INTEGER,guest_name TEXT,amount INTEGER,currency TEXT DEFAULT 'usd',status TEXT DEFAULT 'created',checkout_session TEXT UNIQUE,payment_intent TEXT UNIQUE,refunded_amount INTEGER DEFAULT 0,dispute_status TEXT DEFAULT '',created_at INTEGER,paid_at INTEGER,UNIQUE(event_id,guest_key,attempt_key));
+CREATE TABLE stripe_webhook_events(id TEXT PRIMARY KEY,processed_at INTEGER);
+CREATE TABLE guest_event_visits(event_id INTEGER,guest_key TEXT,first_seen INTEGER,last_seen INTEGER,table_tent INTEGER DEFAULT 0,tip_opened INTEGER DEFAULT 0,PRIMARY KEY(event_id,guest_key));
+CREATE TABLE requests(id INTEGER PRIMARY KEY,event_id INTEGER,requester_name TEXT DEFAULT '');
+CREATE TABLE request_submitters(request_id INTEGER PRIMARY KEY,guest_key TEXT);");
+class FixtureHttp implements \Stripe\HttpClient\ClientInterface {
+    public array $sessions=[];public array $params=[];public array $intents=[];public array $disputes=[];public array $keys=[];
+    public function request($method,$url,$headers,$params,$hasFile,$apiMode='v1',$maxNetworkRetries=null) {
+        $path=parse_url($url,PHP_URL_PATH);
+        if($method==='post'&&$path==='/v1/checkout/sessions') {
+            $this->params[]=$params;$this->keys[]=$headers;
+            $id='cs_test_'.count($this->sessions);
+            $s=['id'=>$id,'object'=>'checkout.session','livemode'=>false,'mode'=>'payment','status'=>'open','payment_status'=>'unpaid','currency'=>'usd',
+                'amount_total'=>$params['line_items'][0]['price_data']['unit_amount'],'client_reference_id'=>$params['client_reference_id'],
+                'metadata'=>$params['metadata'],'client_secret'=>'fixture_secret','payment_intent'=>null];$this->sessions[$id]=$s;
+        } elseif(str_starts_with($path,'/v1/checkout/sessions/')) $s=$this->sessions[basename($path)];
+        elseif(str_starts_with($path,'/v1/payment_intents/')) $s=$this->intents[basename($path)];
+        elseif(str_starts_with($path,'/v1/disputes/')) $s=$this->disputes[basename($path)];
+        else throw new RuntimeException('Unexpected Stripe call '.$url);
+        return [json_encode($s),200,[]];
+    }
+}
+$http=new FixtureHttp();\Stripe\ApiRequestor::setHttpClient($http);
+require __DIR__.'/../private/stripe_tips.php';
+check(tip_ready(),'sandbox readiness');
+$cfg['stripe']['secret_key']='sk_live_fixture';check(!tip_ready(),'live key must be rejected');$cfg['stripe']['secret_key']='sk_test_fixture';
+foreach([0,99,50001,5.5,'500',null,-1] as $bad)rejects(fn()=>tip_amount($bad),400);
+check(tip_amount(500)===500,'valid amount');
+$_SERVER['HTTP_X_TIP_TOKEN']='forged';rejects(fn()=>tip_write_guard(),403);
+$_SERVER['HTTP_X_TIP_TOKEN']=tip_csrf(guest());$_SERVER['HTTP_ORIGIN']='https://evil.example';rejects(fn()=>tip_write_guard(),403);
+$_SERVER['HTTP_ORIGIN']=$cfg['base_url'];check(tip_write_guard()===guest(),'valid csrf');
+sql('INSERT INTO requests(id,event_id) VALUES(77,1)');
+$data=['event_id'=>1,'amount'=>500,'attempt_key'=>str_repeat('1',32),'guest_name'=>'Sam','request_id'=>77];
+rejects(fn()=>tip_create([...$data,'request_id'=>999],guest()),400);
+$first=tip_create($data,guest());$second=tip_create($data,guest());
+check($first===$second,'retry must reuse session');check(count($http->params)===1,'only one provider creation');
+$params=$http->params[0];check($params['ui_mode']==='embedded_page'&&$params['redirect_on_completion']==='never','embedded flow');
+check($params['automatic_tax']['enabled']==='false','SDK serializes no-tax setting');
+check($params['metadata']['ged_request_id']==='77','request attribution in Stripe');
+check(!isset($params['payment_intent_data']['setup_future_usage']),'no off-session setup');
+check(str_contains(json_encode($http->keys),'ged-tip-'.$first['tip_id']),'Stripe idempotency key present');
+rejects(fn()=>tip_create([...$data,'amount'=>600],guest()),409);
+rejects(fn()=>tip_create([...$data,'event_id'=>2,'request_id'=>null],guest()),409);
+$id=$first['tip_id'];$sid='cs_test_0';
+$s=&$http->sessions[$sid];$s['payment_intent']='pi_fixture';
+$http->intents['pi_fixture']=['id'=>'pi_fixture','object'=>'payment_intent','livemode'=>false,'metadata'=>['ged_tip_id'=>$id],'latest_charge'=>['id'=>'ch_fixture','amount_refunded'=>0]];
+function deliver(string $eid,string $type,array $object,bool $live=false): void {
+    $raw=json_encode(['id'=>$eid,'object'=>'event','type'=>$type,'livemode'=>$live,'data'=>['object'=>$object]]);
+    $ts=time();$sig='t='.$ts.',v1='.hash_hmac('sha256',$ts.'.'.$raw,'whsec_fixture');tip_webhook($raw,$sig);
+}
+rejects(fn()=>tip_webhook('{}','t=1,v1=forged'),400);
+rejects(fn()=>deliver('evt_live','checkout.session.completed',$s,true),400);
+deliver('evt_pending','checkout.session.completed',$s);
+check(sql('SELECT paid_at FROM tips WHERE id=?',[$id])->fetchColumn()===null,'unpaid completion does not count');
+$s['payment_status']='paid';$s['status']='complete';deliver('evt_paid','checkout.session.completed',$s);deliver('evt_paid','checkout.session.completed',$s);
+check((int)sql('SELECT COUNT(*) FROM stripe_webhook_events WHERE id=?',['evt_paid'])->fetchColumn()===1,'duplicate webhook recorded once');
+check(sql('SELECT paid_at FROM tips WHERE id=?',[$id])->fetchColumn()!==null,'payment recorded');
+$old=$s;$old['payment_status']='unpaid';$old['status']='expired';deliver('evt_old','checkout.session.expired',$old);
+check(sql('SELECT status FROM tips WHERE id=?',[$id])->fetchColumn()==='paid','stale webhook cannot regress payment');
+$http->intents['pi_fixture']['latest_charge']['amount_refunded']=200;
+deliver('evt_refund','charge.refunded',['payment_intent'=>'pi_fixture']);deliver('evt_refund2','charge.refunded',['payment_intent'=>'pi_fixture','amount_refunded'=>0]);
+check((int)sql('SELECT refunded_amount FROM tips WHERE id=?',[$id])->fetchColumn()===200,'canonical partial refund, no double subtraction');
+$http->disputes['dp_fixture']=['id'=>'dp_fixture','object'=>'dispute','payment_intent'=>'pi_fixture','status'=>'won'];
+deliver('evt_dispute_old','charge.dispute.created',['id'=>'dp_fixture','payment_intent'=>'pi_fixture']);
+check(sql('SELECT dispute_status FROM tips WHERE id=?',[$id])->fetchColumn()==='won','old dispute event reads current state');
+$s['amount_total']=700;
+try{deliver('evt_mismatch','checkout.session.completed',$s);throw new LogicException('Expected mismatch');}catch(RuntimeException $e){check($e->getMessage()==='Payment attribution mismatch','reject mismatched amount');}
+check(!sql('SELECT id FROM stripe_webhook_events WHERE id=?',['evt_mismatch'])->fetch(),'failed event not acknowledged');$s['amount_total']=500;
+tip_visit(1,guest(),true);tip_visit(1,guest(),false,true);tip_visit(1,guest());
+sql('INSERT INTO requests(id,event_id) VALUES(1,1)');sql('INSERT INTO request_submitters VALUES(1,?)',[guest()]);
+$a=tip_analytics(1);check($a['visits']['browsers']===1&&$a['visits']['tip_openers']===1&&$a['visits']['qr_browsers']===1,'deduplicated funnel');
+check($a['qr_requesters']===1&&$a['guests'][0]['requests']===1,'guest request attribution');
+check($a['totals']['gross']===500&&$a['totals']['refunded']===200&&$a['totals']['confirmed_tips']===1,'money totals');
+check(!isset($a['guests'][0]['guest_key']),'internal browser identity not exposed');
+echo "$checks Stripe integration checks passed\n";

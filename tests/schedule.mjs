@@ -14,7 +14,7 @@ php.mkdir('/app');
 // The WASM filesystem lacks the OpenSSL configuration provided by a normal PHP installation.
 php.mkdir('/root/install/ssl');
 php.writeFile('/root/install/ssl/openssl.cnf','[req]\ndefault_bits=2048\ndistinguished_name=req_dn\n[req_dn]\n');
-for(const f of ['event_controls.php','schedule.php','automation.php','catalog.php','request_queue.php','dj_push.php'])php.writeFile('/app/'+f,read(f));
+for(const f of ['event_controls.php','schedule.php','automation.php','catalog.php','request_queue.php','dj_push.php','tips.php'])php.writeFile('/app/'+f,read(f));
 php.writeFile('/app/guest_links.php','<?php function guest_links():array{return [];}');
 const mockDb="function db():PDO{static $db;if(!$db)$db=new PDO('sqlite:/app/fixture.db',null,null,[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC]);return $db;}";
 const index=read('index.php').replace(/^function db\(\):PDO[^\n]+/m,mockDb).replace("function sql(string $q,array $args=[]):PDOStatement{","function sql(string $q,array $args=[]):PDOStatement{\$q=str_replace([' FOR UPDATE','INSERT IGNORE','ON DUPLICATE KEY UPDATE last_seen=?','ON DUPLICATE KEY UPDATE direction=?','ON DUPLICATE KEY UPDATE p256dh=?,auth_key=?'],['','INSERT OR IGNORE','ON CONFLICT(event_id,guest_key) DO UPDATE SET last_seen=?','ON CONFLICT(request_id,voter_key) DO UPDATE SET direction=? WHERE direction<>excluded.direction','ON CONFLICT(id) DO UPDATE SET p256dh=?,auth_key=?'],\$q);");
@@ -55,6 +55,8 @@ INSERT INTO requests(id,event_id,title,artist,note,norm_title,norm_artist,create
 mkdir('/private');file_put_contents('/private/config.php','<?php return '.var_export(['base_url'=>'https://requests.goeventdj.com','app_secret'=>str_repeat('s',32),'admin_password_hash'=>password_hash('test-only',PASSWORD_DEFAULT)],true).';');`});
 assert.equal(setup.errors,'');
 php.writeFile('/private/web_push.php',readFileSync(new URL('../private/web_push.php',import.meta.url),'utf8'));
+php.writeFile('/private/stripe_tips.php',readFileSync(new URL('../private/stripe_tips.php',import.meta.url),'utf8'));
+php.writeFile('/private/stripe_setup.php',readFileSync(new URL('../private/stripe_setup.php',import.meta.url),'utf8'));
 async function req(url,method='GET',data,headers={}) {
     const r=await php.run({scriptPath:'/app/index.php',relativeUri:url,method,
         headers:{Host:'requests.goeventdj.com',Cookie:'dj_admin='+dj,'X-CSRF-Token':'fixture-csrf','Content-Type':'application/json',...headers},
@@ -64,6 +66,12 @@ async function req(url,method='GET',data,headers={}) {
     return {status:r.httpStatusCode,data:JSON.parse(r.text)};
 }
 try {
+assert.equal((await req('/api/admin/stripe','GET',undefined,{Cookie:''})).status,401);
+assert.equal((await req('/api/admin/stripe','POST',{}, {'X-CSRF-Token':'wrong'})).status,403);
+const stripeStatus=await req('/api/admin/stripe');
+assert.equal(stripeStatus.status,200);
+assert.equal(stripeStatus.data.enabled,false);
+assert.equal('secret_key' in stripeStatus.data,false);
 // Exercise the same PHP entry points Cloudways serves, including the authenticated QR sign.
 php.mkdir('/app/static');
 php.mkdir('/app/static/vendor');
@@ -82,7 +90,7 @@ for (const theme of [css, css+'\n/* test updated theme */']) {
         assert.equal(page.errors, '');
         assert.equal(page.httpStatusCode, 200);
         const styles = [...page.text.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map(match => match[1]);
-        assert.deepEqual(styles, ['/static/style.css?v='+hash]);
+        assert.deepEqual(styles, ['/static/style.css?v='+hash,...(route==='/qr'?[]:['/static/tips.css?v='+createHash('sha256').update(read('static/tips.css')).digest('hex').slice(0,12)])]);
         if (route !== '/qr') assert.match(page.text, /src="\/static\/tracks\.js\?v=[a-f0-9]{12}"/);
     }
 }
@@ -258,3 +266,4 @@ assert.equal((await req('/api/board')).data.state,'none');
 await testDjPush({req,php,sendSong,mockDb,dj});
 console.log('Requests schedule tests passed (SQLite adapter, production MySQL SQL requires deployment smoke test).');
 } finally { php.exit(); }
+
