@@ -7,7 +7,7 @@ const {PHP,loadPHPRuntime}=await import(pathToFileURL(resolve(runtime,'@php-wasm
 const {getPHPLoaderModule}=await import(pathToFileURL(resolve(runtime,'@php-wasm/node/index.js')));
 const php=new PHP(await loadPHPRuntime(await getPHPLoaderModule('8.3'),{processId:12}));
 php.mkdir('/app');php.mkdir('/app/private');php.mkdir('/app/public_html');
-for(const file of ['stripe_tips.php','stripe_setup.php','stripe-php-23.1.0.tar.gz'])php.writeFile('/app/private/'+file,readFileSync(new URL('../private/'+file,import.meta.url)));
+for(const file of ['stripe_tips.php','stripe_express.php','stripe_setup.php','stripe-php-23.1.0.tar.gz'])php.writeFile('/app/private/'+file,readFileSync(new URL('../private/'+file,import.meta.url)));
 try {
 const r=await php.run({code:`<?php
 function sql(){} function conf(){return ['base_url'=>'https://example.com'];}

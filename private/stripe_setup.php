@@ -28,7 +28,7 @@ function tip_setup_status(): array {
     $c=tip_config();
     return ['enabled'=>tip_ready(),'sandbox'=>!tip_live(),'mode'=>tip_live()?'live':'test','account_name'=>$c['account_name']??'','account_id'=>$c['account_id']??'','has_publishable_key'=>!empty($c['publishable_key']),
         'has_secret_key'=>!empty($c['secret_key']),'has_webhook_secret'=>!empty($c['webhook_secret']),
-        'webhook_url'=>rtrim(conf()['base_url'],'/').'/api/stripe/webhook'];
+        'flow'=>tip_express()?'express':'embedded','webhook_url'=>rtrim(conf()['base_url'],'/').'/api/stripe/webhook'];
 }
 function tip_setup(array $data): array {
     if(!https())err(400,'Use the HTTPS app address to configure Stripe.');
@@ -42,6 +42,9 @@ function tip_setup(array $data): array {
         foreach(['publishable_key','secret_key','webhook_secret','webhook_id','account_id','account_name'] as $key)unset($c[$key]);
     }
     $c['mode']=$mode;$live=$mode==='live';
+    // Roll out the new experience in the sandbox first; live checkout is unchanged.
+    if (!$live) $c['checkout_flow']='express';
+    elseif ($changingMode) unset($c['checkout_flow']);
     foreach(['publishable_key','secret_key','webhook_secret'] as $key){
         $v=$data[$key]??'';if(!is_string($v)||strlen($v)>512)err(400,'Invalid key.');
         if(trim($v)!=='')$c[$key]=trim($v);
@@ -52,8 +55,11 @@ function tip_setup(array $data): array {
     if(!str_starts_with($base,'https://'))err(400,'Configure the app HTTPS address first.');
     tip_install_sdk();require_once tip_sdk_file();
     $client=new \Stripe\StripeClient(['api_key'=>$c['secret_key'],'max_network_retries'=>0]);
-    $balance=$client->balance->retrieve([]);
-    if((bool)$balance->livemode!==$live)err(400,'The key does not match the selected payment mode.');
+    if (!$live) $client->paymentIntents->all(['limit'=>1]);
+    else {
+        $balance=$client->balance->retrieve([]);
+        if((bool)$balance->livemode!==$live)err(400,'The key does not match the selected payment mode.');
+    }
     $account=$client->accounts->retrieve();
     if(!$live&&$account->id!=='acct_1UinViB3Abgg1wNY')err(400,'Use the Go Event DJ sandbox account.');
     if($live&&!$account->charges_enabled)err(400,'Finish activating payments in the Go Event DJ Stripe account, then save again.');
@@ -62,8 +68,9 @@ function tip_setup(array $data): array {
     $c['account_name']=$account->business_profile->name??$account->settings->dashboard->display_name??'Go Event DJ';
     db()->exec(file_get_contents(__DIR__.'/../migrations/003-stripe-tips.sql'));
     tip_mode_schema();
+    tip_sync_schema();
     $c['tax_mode']='none';$c['enabled']=false;tip_save_private($c);
-    if(empty($c['webhook_secret'])){
+    if($live && empty($c['webhook_secret'])){
         $hook=$client->webhookEndpoints->create(['url'=>$base.'/api/stripe/webhook','api_version'=>\Stripe\Util\ApiVersion::CURRENT,
             'description'=>$live?'Go Event DJ live tips':'Go Event DJ sandbox tips','metadata'=>['ged_integration'=>'embedded_tips'],
             'enabled_events'=>['checkout.session.completed','checkout.session.async_payment_succeeded','checkout.session.async_payment_failed','checkout.session.expired','charge.refunded','charge.dispute.created','charge.dispute.updated','charge.dispute.closed']],

@@ -18,6 +18,7 @@ function tip_sdk_file(): string {
     return is_file(__DIR__.'/vendor/autoload.php') ? __DIR__.'/vendor/autoload.php' : __DIR__.'/stripe-php/init.php';
 }
 function tip_live(): bool { return (tip_config()['mode']??'test')==='live'; }
+function tip_express(): bool { return (tip_config()['checkout_flow']??'')==='express'; }
 function tip_mode_schema(): void {
     static $ready=false;if($ready)return;
     try { sql('SELECT livemode FROM tips LIMIT 0'); }
@@ -36,7 +37,7 @@ function tip_keys_match(array $c): bool {
 function tip_ready(): bool {
     $c=tip_config();
     $ready=($c['enabled']??false)===true && tip_keys_match($c)
-        && str_starts_with($c['webhook_secret']??'','whsec_')
+        && (tip_express() || str_starts_with($c['webhook_secret']??'','whsec_'))
         && ($c['tax_mode']??'')==='none' && is_file(tip_sdk_file());
     if($ready)tip_mode_schema();return $ready;
 }
@@ -71,6 +72,7 @@ function tip_options(): array {
     if (!tip_ready()) return ['enabled'=>false];
     $g=guest(); $e=active();
     return ['enabled'=>(bool)$e,'sandbox'=>!tip_live(),'publishable_key'=>tip_config()['publishable_key'],
+        'flow'=>tip_express()?'express':'embedded',
         'token'=>tip_csrf($g),'event_id'=>$e?(int)$e['id']:null,'suggested_amount'=>500,'min_amount'=>100,'max_amount'=>50000];
 }
 function tip_session_params(array $tip): array {
@@ -115,6 +117,7 @@ function tip_create(array $data,string $g): array {
     if ((int)$tip['amount']!==$amount) err(409,'This payment attempt already has a different amount.');
     if (($tip['request_id']===null?null:(int)$tip['request_id'])!==$requestId) err(409,'This payment belongs to a different song request.');
     if ($tip['paid_at']) return ['tip_id'=>$tip['id'],'status'=>'paid'];
+    if (tip_express() && !$tip['checkout_session']) return tip_intent_create($tip);
     if ((int)$tip['created_at']<time()-3540) err(409,'This tip session has expired. Close and start again.');
     // Reuse the same row, exact payload and Stripe idempotency key after timeout/retry.
     $stripe=tip_stripe();
@@ -124,7 +127,7 @@ function tip_create(array $data,string $g): array {
     if ((bool)$session->livemode!==tip_live()) throw new RuntimeException('Payment mode mismatch');
     sql('UPDATE tips SET checkout_session=? WHERE id=? AND (checkout_session IS NULL OR checkout_session=?)',[$session->id,$tip['id'],$session->id]);
     if ($session->status!=='open') return ['tip_id'=>$tip['id'],'status'=>$session->status];
-    return ['tip_id'=>$tip['id'],'client_secret'=>$session->client_secret,'status'=>'open'];
+    return ['tip_id'=>$tip['id'],'client_secret'=>$session->client_secret,'status'=>'open','flow'=>'embedded'];
 }
 function tip_session_valid(array $tip,array $s): bool {
     return isset($s['livemode']) && $s['livemode']===(bool)($tip['livemode']??0) && ($s['mode']??'')==='payment'
@@ -136,6 +139,10 @@ function tip_session_valid(array $tip,array $s): bool {
         && (!$tip['checkout_session'] || $tip['checkout_session']===($s['id']??''));
 }
 function tip_reconcile(string $id,?string $sessionId=null,?string $disputeId=null): void {
+    $existing=sql('SELECT * FROM tips WHERE id=?',[$id])->fetch();
+    if ($existing && !$existing['checkout_session'] && $existing['payment_intent']) {
+        tip_intent_reconcile($existing,$disputeId);return;
+    }
     tx(function() use ($id,$sessionId,$disputeId) {
         $t=sql('SELECT * FROM tips WHERE id=? FOR UPDATE',[$id])->fetch();
         if (!$t) throw new RuntimeException('Unknown tip');
@@ -164,6 +171,7 @@ function tip_reconcile(string $id,?string $sessionId=null,?string $disputeId=nul
             [$sid,$pi,$status,$status==='paid'?time():null,$refunded,$dispute,$id]);
     });
 }
+require_once __DIR__.'/stripe_express.php';
 function tip_webhook(string $raw,string $signature): void {
     $c=tip_config();
     require_once tip_sdk_file();
