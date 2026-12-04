@@ -33,8 +33,10 @@ require __DIR__.'/catalog.php';
 require __DIR__.'/dj_push.php';
 require __DIR__.'/request_queue.php';
 require __DIR__.'/tips.php';
+require __DIR__.'/tv.php';
 if($path==='/'&&$method==='GET'){header('Location: /requests',true,307);exit;}
 $pages = ['/requests'=>'guest.html', '/admin'=>'admin.html', '/qr'=>'qr.html'];
+if (preg_match('#^/tv/[a-f0-9]{64}$#', $path)) $pages[$path]='tv.html';
 if ($method === 'GET' && isset($pages[$path])) {
     if ($path === '/qr') admin();
     $html = file_get_contents(__DIR__.'/static/'.$pages[$path]);

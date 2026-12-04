@@ -82,6 +82,7 @@ function renderQueueEventControls(event) {
     box.replaceChildren();
     if (!event) return;
     box.append(btn('Edit Event', () => openEventEditor(event), 'small ghost'));
+    box.append(btn('TV Display', () => openTVSettings(event), 'small ghost'));
     const summary = [event.song_limit+' '+(Number(event.song_limit)===1?'song':'songs')+' per guest every '+event.window_minutes+' '+(Number(event.window_minutes)===1?'minute':'minutes')];
     if (Number(event.closes_at)) {
         const end = new Intl.DateTimeFormat(undefined,{timeZone:event.timezone,dateStyle:'short',timeStyle:'short'}).format(event.closes_at*1000);
