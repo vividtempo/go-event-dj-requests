@@ -10,6 +10,7 @@
     }
     function render(s){saved=s;get('stripe-mode').value=s.mode||'test';
         get('stripe-setup-status').textContent=s.enabled?(s.sandbox?'Sandbox tips are enabled.':'Live tips are enabled — real payments.')+(s.account_name?' Connected to '+s.account_name+'.':''):s.has_secret_key?'Keys saved. Setup is not complete yet.':'Add your Stripe keys to enable tips.';
+        if(s.enabled&&s.flow==='express')get('stripe-setup-status').textContent+=(Number(s.reconciliation?.finished_at)>Date.now()/1000-180&&Number(s.reconciliation?.failed_count)===0?' Background verification is running.':' Background verification has not reported a recent successful run.');
         get('stripe-disable').hidden=!s.enabled;modeUI();}
     async function refresh(){try{render(await api('/api/admin/stripe'));}catch(e){get('stripe-setup-status').textContent=e.message;}}
     document.querySelector('[data-tab="settings"]').addEventListener('click',refresh);

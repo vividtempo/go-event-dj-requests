@@ -58,7 +58,7 @@
         byId('tip-pay').textContent='Pay '+total+' tip';
         const elements=stripe.elements({clientSecret:data.client_secret,appearance:{theme:'stripe',variables:{colorPrimary:'#5b35d5',borderRadius:'10px'}}});
         const express=elements.create('expressCheckout',{buttonHeight:48,layout:{maxColumns:2,maxRows:3},paymentMethodOrder:['apple_pay','google_pay','link','amazon_pay']});
-        const payment=elements.create('payment',{layout:'tabs',fields:{billingDetails:{address:'if_required'}},wallets:{applePay:'never',googlePay:'never'}});
+        const payment=elements.create('payment',{layout:'tabs',fields:{billingDetails:{address:'if_required'}},wallets:{applePay:'never',googlePay:'never',link:'never'}});
         let cardMounted=false;
         function showCard(){byId('tip-card-area').hidden=false;byId('tip-more').hidden=true;if(!cardMounted){payment.mount('#tip-card');cardMounted=true;}}
         byId('tip-more').addEventListener('click',showCard);

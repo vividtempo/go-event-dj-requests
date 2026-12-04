@@ -4,7 +4,13 @@ if (!function_exists('sql')) { http_response_code(404); exit; }
 require_once dirname(__DIR__).'/private/stripe_tips.php';
 if (PHP_SAPI==='cli' && defined('GED_TIP_RECONCILE')) {
     if (!tip_express()) {echo "Express tips are not enabled; skipped.\n";exit;}
-    tip_sync_schema();$result=tip_sync_batch();echo json_encode($result).PHP_EOL;exit($result['failed']?1:0);
+    try {
+        tip_sync_schema();sql('INSERT IGNORE INTO tip_reconciliation_runs(id) VALUES(1)');
+        sql('UPDATE tip_reconciliation_runs SET started_at=? WHERE id=1',[time()]);
+        $result=tip_sync_batch();
+        sql('UPDATE tip_reconciliation_runs SET finished_at=?,checked_count=?,failed_count=? WHERE id=1',[time(),$result['checked'],$result['failed']]);
+        echo json_encode($result).PHP_EOL;exit($result['failed']?1:0);
+    } catch(Throwable $e){fwrite(STDERR,'Tip reconciliation failed: '.get_class($e).PHP_EOL);exit(1);}
 }
 if($path==='/api/admin/stripe'&&$method==='GET'){
     admin();require_once dirname(__DIR__).'/private/stripe_setup.php';out(tip_setup_status());

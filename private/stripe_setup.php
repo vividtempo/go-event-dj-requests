@@ -26,9 +26,11 @@ function tip_save_private(array $config): void {
 }
 function tip_setup_status(): array {
     $c=tip_config();
+    $sync=null;
+    if(tip_express())try{$sync=sql('SELECT started_at,finished_at,checked_count,failed_count FROM tip_reconciliation_runs WHERE id=1')->fetch()?:null;}catch(Throwable $e){}
     return ['enabled'=>tip_ready(),'sandbox'=>!tip_live(),'mode'=>tip_live()?'live':'test','account_name'=>$c['account_name']??'','account_id'=>$c['account_id']??'','has_publishable_key'=>!empty($c['publishable_key']),
         'has_secret_key'=>!empty($c['secret_key']),'has_webhook_secret'=>!empty($c['webhook_secret']),
-        'flow'=>tip_express()?'express':'embedded','webhook_url'=>rtrim(conf()['base_url'],'/').'/api/stripe/webhook'];
+        'flow'=>tip_express()?'express':'embedded','reconciliation'=>$sync,'webhook_url'=>rtrim(conf()['base_url'],'/').'/api/stripe/webhook'];
 }
 function tip_setup(array $data): array {
     if(!https())err(400,'Use the HTTPS app address to configure Stripe.');
