@@ -115,6 +115,7 @@ check(tip_create($edata,guest())===$efirst&&count($http->params)===$ecount,'expr
 $ep=$http->params[array_key_last($http->params)];
 check(!isset($ep['receipt_email'])&&!isset($ep['customer'])&&!isset($ep['setup_future_usage']),'no mandatory email, customer or saved payment');
 check($ep['allowed_payment_method_types']===['card','link','amazon_pay','cashapp'],'requested wallet and card methods');
+check(!isset($ep['automatic_payment_methods']),'allowlist cannot be combined with automatic payment methods');
 $etip=sql('SELECT * FROM tips WHERE id=?',[$efirst['tip_id']])->fetch();$eid=$etip['payment_intent'];
 check($etip['checkout_session']===null&&$efirst['flow']==='express','direct PaymentIntent');
 tip_sync_one($etip);check(sql('SELECT paid_at FROM tips WHERE id=?',[$etip['id']])->fetchColumn()===null,'pending is never paid');

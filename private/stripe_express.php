@@ -8,7 +8,6 @@ function tip_intent_params(array $tip): array {
     // These are immediate card/wallet tips, with no saved card or off-session charge.
     return ['amount'=>(int)$tip['amount'],'currency'=>'usd','metadata'=>$meta,
         'description'=>'Optional tip for Go Event DJ',
-        'automatic_payment_methods'=>['enabled'=>true],
         'allowed_payment_method_types'=>['card','link','amazon_pay','cashapp']];
 }
 function tip_intent_valid(array $tip,array $intent): bool {
