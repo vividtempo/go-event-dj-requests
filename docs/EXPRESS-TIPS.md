@@ -1,18 +1,20 @@
-# Wallet-first sandbox tips
+# Wallet-first tips
 
-The sandbox uses Stripe Express Checkout with PaymentIntents. Apple Pay, Google Pay,
+Sandbox and live setup use Stripe Express Checkout with PaymentIntents. Apple Pay, Google Pay,
 Link and Amazon Pay appear when Stripe considers them eligible. The Payment Element
 provides cards and Cash App Pay where supported. No cart, shipping form or mandatory
 customer email is added. Stripe may still collect required payment details or request
 bank authentication. The app never receives raw card details.
 
-Save the sandbox settings in the DJ dashboard to select `checkout_flow=express`.
-Existing live settings keep the previous checkout flow until a separate live rollout.
+Save the Stripe settings in the DJ dashboard to select `checkout_flow=express`.
+Existing live settings keep the previous flow until setup passes and is saved again.
+Setup checks PaymentIntent, charge and dispute retrieval before updating private settings.
+Wallet buttons appear first; the card/Cash App form stays collapsed unless selected or no wallet is available.
 Saving sandbox settings uses the existing secret if its input is blank. Changing mode
 requires both keys. Keys remain in the app's existing private configuration, outside
 the actual webroot, with file permissions 0600. Never commit or share real keys.
 
-The restricted sandbox key needs Payment Intents Write (includes retrieval), Charges
+The restricted key in each mode needs Payment Intents Write (includes retrieval), Charges
 Read (expanded charge/refunds), Disputes Read, and Account Read (setup account check).
 Checkout Sessions Read is also needed to reconcile old embedded checkouts. Domain
 registration can be done in the dashboard; Payment Method Domains Write is only

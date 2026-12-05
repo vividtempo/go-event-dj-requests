@@ -44,9 +44,9 @@ function tip_setup(array $data): array {
         foreach(['publishable_key','secret_key','webhook_secret','webhook_id','account_id','account_name'] as $key)unset($c[$key]);
     }
     $c['mode']=$mode;$live=$mode==='live';
-    // Roll out the new experience in the sandbox first; live checkout is unchanged.
-    if (!$live) $c['checkout_flow']='express';
-    elseif ($changingMode) unset($c['checkout_flow']);
+    // Keep the tested wallet-first experience when switching payment modes.
+    // Existing saved configurations switch only after setup succeeds.
+    $c['checkout_flow']='express';
     foreach(['publishable_key','secret_key','webhook_secret'] as $key){
         $v=$data[$key]??'';if(!is_string($v)||strlen($v)>512)err(400,'Invalid key.');
         if(trim($v)!=='')$c[$key]=trim($v);
@@ -57,8 +57,15 @@ function tip_setup(array $data): array {
     if(!str_starts_with($base,'https://'))err(400,'Configure the app HTTPS address first.');
     tip_install_sdk();require_once tip_sdk_file();
     $client=new \Stripe\StripeClient(['api_key'=>$c['secret_key'],'max_network_retries'=>0]);
-    if (!$live) $client->paymentIntents->all(['limit'=>1]);
-    else {
+    // Verify reconciliation access before changing the saved configuration.
+    try {
+        $client->paymentIntents->all(['limit'=>1]);
+        $client->charges->all(['limit'=>1]);
+        $client->disputes->all(['limit'=>1]);
+    } catch (\Stripe\Exception\PermissionException $e) {
+        err(400,'Express tips need Payment Intents Write, Charges and Refunds Read, and Payment Disputes Read on this Stripe key.');
+    }
+    if ($live) {
         $balance=$client->balance->retrieve([]);
         if((bool)$balance->livemode!==$live)err(400,'The key does not match the selected payment mode.');
     }

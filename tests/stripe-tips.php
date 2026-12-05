@@ -43,7 +43,7 @@ class FixtureHttp implements \Stripe\HttpClient\ClientInterface {
                 'metadata'=>$params['metadata'],'client_secret'=>'fixture_secret','payment_intent'=>null];$this->sessions[$id]=$s;
         } elseif($method==='post'&&$path==='/v1/payment_intents') {
             $this->params[]=$params;$this->keys[]=$headers;$id='pi_express_'.count($this->intents);
-            $s=['id'=>$id,'object'=>'payment_intent','livemode'=>false,'status'=>'requires_payment_method','currency'=>'usd',
+            $s=['id'=>$id,'object'=>'payment_intent','livemode'=>tip_live(),'status'=>'requires_payment_method','currency'=>'usd',
                 'amount'=>(int)$params['amount'],'amount_received'=>0,'metadata'=>$params['metadata'],'client_secret'=>'fixture_secret','latest_charge'=>null];$this->intents[$id]=$s;
         } elseif(str_starts_with($path,'/v1/checkout/sessions/')) $s=$this->sessions[basename($path)];
         elseif(str_starts_with($path,'/v1/payment_intents/')) $s=$this->intents[basename($path)];
@@ -146,4 +146,17 @@ check($liveSummary['summary']['total_tips']===0&&$liveSummary['summary']['tipped
 $rows=[['id'=>77]];tip_mark_requests($rows,1);check(!$rows[0]['has_tip'],'sandbox tip not marked in live queue');
 $liveSession=$s;$liveSession['livemode']=true;
 check(!tip_session_valid(sql('SELECT * FROM tips WHERE id=?',[$id])->fetch(),$liveSession),'live session cannot reconcile sandbox tip');
+$cfg['stripe']['checkout_flow']='express';
+check(tip_options()['flow']==='express'&&!tip_options()['sandbox'],'live advertises express checkout');
+$liveData=[...$data,'attempt_key'=>str_repeat('5',32),'sandbox'=>false];
+$liveFirst=tip_create($liveData,guest());
+$liveTip=sql('SELECT * FROM tips WHERE id=?',[$liveFirst['tip_id']])->fetch();
+check($liveFirst['flow']==='express'&&$liveTip['checkout_session']===null&&(int)$liveTip['livemode']===1,'live uses direct express payment');
+$liveCount=count($http->params);
+check(tip_create($liveData,guest())===$liveFirst&&count($http->params)===$liveCount,'live retries do not duplicate payment');
+$liveIntent=&$http->intents[$liveTip['payment_intent']];
+$liveIntent['status']='succeeded';$liveIntent['amount_received']=500;
+tip_sync_one($liveTip);
+check(tip_analytics(1)['summary']['total_tips']===500,'live express confirmation records only live tips');
+rejects(fn()=>tip_create([...$liveData,'sandbox'=>true],guest()),409);
 echo "$checks Stripe integration checks passed\n";
