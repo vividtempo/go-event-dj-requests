@@ -1,16 +1,47 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>TV Display | Go Event DJ</title><link rel="icon" href="/static/images/favicon-96x96.png"><link rel="stylesheet" href="/static/style.css"><link rel="stylesheet" href="/static/tv.css"><script defer src="/static/tv-playlist.js"></script><script defer src="/static/tv.js"></script></head>
-<body>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color">
+  <meta name="robots" content="noindex,nofollow">
+  <title>TV Display | Go Event DJ</title>
+  <link rel="icon" href="/static/images/favicon-96x96.png">
+  <link rel="stylesheet" href="/static/style.css?v=20261205-1">
+  <script defer src="/static/tv-playlist.js"></script>
+  <script defer src="/static/tv.js?v=20261205-1"></script>
+</head>
+<body class="tv-display">
 <main id="request-slide" hidden>
+  <div class="tv-masthead">
+    <img class="tv-logo" src="/static/images/go-event-dj-logo.svg" alt="Go Event DJ" width="451" height="161">
+    <span class="tv-brand-label">SONG REQUESTS</span>
+  </div>
   <header class="tv-header">
-    <div class="tv-heading"><div class="eyebrow">TODAY’S REQUESTS</div><h1 id="event-title"></h1><p class="metrics"><span id="live-label">● LIVE</span><span> · </span><span id="request-count">0 requests</span><span> · </span><span id="guest-count">0 guests</span></p></div>
-    <div class="qr-panel"><img id="request-qr" alt="Scan to open the guest song request page"><div><strong id="qr-caption">Scan to request or vote</strong><span id="qr-detail"></span></div></div>
+    <p class="eyebrow">Today’s requests</p>
+    <h1 id="event-title"></h1>
+    <div class="metrics"><span id="live-label" class="badge open">Requests open</span><span id="request-count">0 requests</span><span id="guest-count">0 guests</span></div>
   </header>
-  <div class="columns"><section><h2>PENDING <span id="pending-count">0</span></h2><div id="pending-list"></div></section><section><h2>ACCEPTED <span id="accepted-count">0</span></h2><div id="accepted-list"></div></section></div>
-  <footer><span id="page-status"></span><img src="/static/images/go-event-dj-logo.svg" alt="Go Event DJ"></footer>
+  <aside class="panel featured qr-panel" aria-label="Join the song requests">
+    <div class="tv-qr-copy"><div class="brand-rule" aria-hidden="true"></div><p class="eyebrow">JOIN IN</p><h2 id="qr-caption">Scan to request or vote</h2><p id="qr-detail" class="muted">Pick a favorite. Vote for the next one.</p></div>
+    <img id="request-qr" class="qr-code" alt="Scan to open the guest song request page" width="400" height="400">
+    <p class="tv-qr-address">requests.goeventdj.com</p>
+  </aside>
+  <div class="columns">
+    <section class="tv-queue" aria-labelledby="pending-heading">
+      <div class="section-title"><h2 id="pending-heading">Pending</h2><span id="pending-count" class="badge pending">0</span></div>
+      <div id="pending-list" class="tv-song-list"></div>
+    </section>
+    <section class="tv-queue" aria-labelledby="accepted-heading">
+      <div class="section-title"><h2 id="accepted-heading">Accepted</h2><span id="accepted-count" class="badge accepted">0</span></div>
+      <div id="accepted-list" class="tv-song-list"></div>
+    </section>
+  </div>
+  <footer class="tv-footer"><span>Music requests are subject to DJ discretion.</span><span id="page-status"></span></footer>
 </main>
 <div id="image-slide" hidden></div>
 <div id="display-message" role="status">Connecting to your event…</div>
-<span id="connection-status" role="status" hidden></span>
-<button id="fullscreen" type="button">Full screen</button>
-</body></html>
+<span id="connection-status" class="badge closed" role="status" hidden></span>
+<button id="fullscreen" class="btn ghost" type="button">Full screen</button>
+</body>
+</html>

@@ -1,34 +1,37 @@
 (() => {
     const $=id=>document.getElementById(id), playlist=new TVPlaylist();
     const token=location.pathname.split('/').pop();
+    document.querySelector('meta[name="theme-color"]').content=getComputedStyle(document.documentElement).getPropertyValue('--navy').trim();
     const images=new Map(), failures=new Map();
     let board=null, page=0, qrURL='', pollTimer, controlTimer;
     const node=(tag,className,text)=>{const n=document.createElement(tag);n.className=className||'';if(text!==undefined)n.textContent=text;return n;};
     function groups(){return ['pending','accepted'].map(status=>board.requests.filter(song=>song.status===status));}
-    function pageCount(){return Math.max(1,...groups().map(rows=>Math.ceil(rows.length/6)));}
+    function pageSize(){return window.innerWidth < 700 ? 2 : 5;}
+    function pageCount(){return Math.max(1,...groups().map(rows=>Math.ceil(rows.length/pageSize())));}
     function renderRequests(){
         $('event-title').textContent=board.title;document.title=board.title+' | Go Event DJ';
         $('request-count').textContent=board.request_count+' request'+(board.request_count===1?'':'s');
         $('guest-count').textContent=board.guest_count+' guest'+(board.guest_count===1?'':'s');
-        $('live-label').textContent=board.requests_open?'● LIVE':'● REQUESTS CLOSED';
-        $('qr-caption').textContent=board.requests_open?'Scan to request or vote':'Scan to visit Go Event DJ';
-        $('qr-detail').textContent=board.requests_open?'':'Requests for this event are closed';
+        $('live-label').textContent=board.requests_open?'Requests open':'REQUESTS CLOSED';
+        $('live-label').className='badge '+(board.requests_open?'open':'closed');
+        $('qr-caption').textContent=board.requests_open?'Scan to request or vote':'Stay connected with Go Event DJ';
+        $('qr-detail').textContent=board.requests_open?'Pick a favorite. Vote for the next one.':'Requests for this event are closed';
         if(qrURL!==board.request_url){qrURL=board.request_url;$('request-qr').src='https://api.qrserver.com/v1/create-qr-code/?size=400x400&margin=12&data='+encodeURIComponent(qrURL);}
         const all=groups();page%=pageCount();
         all.forEach((songs,index)=>{
             const status=index?'accepted':'pending';
             $(status+'-count').textContent=songs.length;
             const list=$(status+'-list');list.replaceChildren();
-            const pages=Math.max(1,Math.ceil(songs.length/6)), offset=(page%pages)*6;
-            for(const [i,song] of songs.slice(offset,offset+6).entries()){
-                const row=node('article','song-row'),fallback=node('span','cover','♫');
+            const pages=Math.max(1,Math.ceil(songs.length/pageSize())), offset=(page%pages)*pageSize();
+            for(const [i,song] of songs.slice(offset,offset+pageSize()).entries()){
+                const row=node('article','queue-card song-row'),fallback=node('span','track-cover cover','♫');
                 row.append(node('span','rank',offset+i+1));
                 if(/^https:\/\/[a-z0-9-]+\.mzstatic\.com\/image\//i.test(song.artwork_url||'')){
-                    const image=node('img','cover');image.alt='';image.src=song.artwork_url;
+                    const image=node('img','track-cover cover');image.alt='';image.src=song.artwork_url;
                     image.addEventListener('error',()=>image.replaceWith(fallback),{once:true});row.append(image);
                 }else row.append(fallback);
-                const identity=node('div');identity.append(node('div','song-title',song.title),node('div','song-artist',song.artist));
-                const score=node('div','score',song.votes);score.append(node('small','','VOTES'));row.append(identity,score);list.append(row);
+                const identity=node('div','song');identity.append(node('div','song-title',song.title),node('div','song-artist',song.artist));
+                const score=node('div','tv-score',song.votes);score.append(node('small','',song.votes===1?'VOTE':'VOTES'));row.append(identity,score);list.append(row);
             }
             if(!songs.length)list.append(node('p','empty',index?'Accepted songs will appear here.':'Your requests will appear here.'));
         });
@@ -89,5 +92,6 @@
     $('fullscreen').addEventListener('click',async()=>{try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen();await keepAwake();}catch{$('fullscreen').textContent='Use your browser’s full-screen menu';}});
     document.addEventListener('fullscreenchange',()=>{$('fullscreen').textContent=document.fullscreenElement?'Exit full screen':'Full screen';});
     document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')keepAwake();});
+    window.addEventListener('resize',()=>{if(board&&playlist.current==='requests'){page=0;renderRequests();}});
     keepAwake();poll();
 })();

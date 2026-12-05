@@ -53,11 +53,23 @@
     function mountExpress(stripe,data,version,p) {
         const container=byId('tip-checkout');
         container.classList.add('express-payment');
-        container.innerHTML='<div class="tip-summary"><div><span class="tip-summary-label">Tip to your DJ</span><span class="tip-summary-note">One-time payment</span></div><strong class="tip-total"></strong></div><div class="tip-wallet-section"><p class="tip-method-label">Express pay</p><div id="tip-wallets"></div></div><div id="tip-divider" class="tip-divider"><span>or</span></div><button type="button" id="tip-more" class="tip-card-toggle" aria-expanded="false" aria-controls="tip-card-area"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M2 9h20M6 15h4"/></svg><span>Card or Cash App Pay</span><span class="tip-toggle-arrow" aria-hidden="true">›</span></button><div id="tip-card-area" hidden><div id="tip-card"></div><button type="button" id="tip-pay" class="btn primary full space-top"></button></div><p class="tip-secure"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Secure payment with Stripe</p>';
+        container.innerHTML='<div class="tip-summary"><div><span class="tip-summary-label">Tip to your DJ</span><span class="tip-summary-note">One-time payment</span></div><strong class="tip-total"></strong></div><div class="tip-wallet-section"><p class="tip-method-label">Express pay</p><div id="tip-wallets"></div></div><div id="tip-divider" class="tip-divider"><span>or</span></div><button type="button" id="tip-more" class="btn tip-card-toggle" aria-expanded="false" aria-controls="tip-card-area"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M2 9h20M6 15h4"/></svg><span>Card or Cash App Pay</span><span class="tip-toggle-arrow" aria-hidden="true">›</span></button><div id="tip-card-area" hidden><div id="tip-card"></div><button type="button" id="tip-pay" class="btn primary full space-top"></button></div><p class="tip-secure"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Secure payment with Stripe</p>';
         const total=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(p.amount/100);
         container.querySelector('.tip-total').textContent=total;
         byId('tip-pay').textContent='Pay '+total+' tip';
-        const elements=stripe.elements({clientSecret:data.client_secret,appearance:{theme:'stripe',variables:{colorPrimary:'#1955bd',colorText:'#14213d',colorTextSecondary:'#647089',colorBackground:'#ffffff',borderRadius:'10px',fontFamily:'system-ui, sans-serif',spacingUnit:'4px',gridRowSpacing:'12px',gridColumnSpacing:'12px'}}});
+        // Stripe renders in an iframe: bridge the global CSS tokens through its Appearance API.
+        const theme=getComputedStyle(document.documentElement);
+        const token=name=>theme.getPropertyValue(name).trim();
+        const stylesheet=document.querySelector('link[rel="stylesheet"]');
+        const elements=stripe.elements({clientSecret:data.client_secret,
+            fonts:[{cssSrc:new URL(stylesheet.getAttribute('href'),location.origin).href}],
+            appearance:{theme:'night',variables:{
+                colorPrimary:token('--red'),colorText:token('--text'),colorTextSecondary:token('--muted'),
+                colorBackground:token('--navy-deep'),colorDanger:token('--rose'),
+                borderRadius:token('--radius-control'),fontFamily:token('--font-ui'),
+                fontWeightMedium:token('--weight-label'),fontWeightBold:token('--weight-emphasis'),
+                spacingUnit:token('--space-1'),gridRowSpacing:token('--space-3'),gridColumnSpacing:token('--space-3')
+            }}});
         const express=elements.create('expressCheckout',{buttonHeight:48,layout:{maxColumns:2,overflow:'never'},buttonType:{applePay:'plain',googlePay:'plain'},paymentMethods:{applePay:'always',googlePay:'always'},paymentMethodOrder:['apple_pay','google_pay','link','amazon_pay']});
         const payment=elements.create('payment',{layout:'tabs',fields:{billingDetails:{address:'if_required'}},wallets:{applePay:'never',googlePay:'never',link:'never'}});
         let cardMounted=false;

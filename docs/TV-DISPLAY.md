@@ -6,7 +6,7 @@ The request slide uses Option B: TODAY’S REQUESTS, the event title, live statu
 
 - A blank custom display name follows the event's effective portal name; a custom title stays independent of portal sync.
 - The request total counts all submitted song records for this event. The guest count counts distinct anonymous browser identities recorded as request submitters, not currently connected visitors. Older requests without recorded identities cannot contribute to the guest count. Different browsers count separately; duplicate-song votes do not create another submitter record.
-- Only Pending and Accepted songs are shown, in the app's existing queue order. Longer lists page six rows per column at the configured interval.
+- Only Pending and Accepted songs are shown, in the app's existing queue order. Longer lists page five rows per column at the configured interval (two per group on screens narrower than 700px).
 - Upload up to 30 JPEG/PNG slides, 8 MB each (subject to the host's lower upload limit), maximum 7680 pixels on either side and 34 megapixels. Recommend 1920 × 1080 landscape. Images fit without cropping.
 - Show/hide requests and individual slides, move slides up/down, remove slides, and choose 5–300 seconds per slide (default 15). Settings need Save; uploads and slide actions apply immediately.
 - Playback loops requests → visible image slides → repeat. Requests alone remain on screen; image-only mode is supported. With nothing enabled, the display says no slides are selected.

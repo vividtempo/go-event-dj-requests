@@ -1,0 +1,22 @@
+name: Shared design system
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  styling:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Enforce global styling
+        run: node tests/design-system.mjs
+      - name: Check application JavaScript
+        run: |
+          for script in public_html/static/*.js public_html/dj-sw.js; do
+            node --check "$script"
+          done

@@ -6,14 +6,13 @@
   <meta name="theme-color">
   <title>Song Requests | Go Event DJ</title>
   <link rel="icon" href="/static/images/favicon-96x96.png">
-  <link rel="stylesheet" href="/static/style.css">
-  <link rel="stylesheet" href="/static/tips.css">
+  <link rel="stylesheet" href="/static/style.css?v=20261205-1">
   <script defer src="/static/vendor/lottie_light.min.js"></script>
   <script defer src="/static/brand.js"></script>
   <script defer src="/static/icons.js"></script>
   <script defer src="/static/tracks.js"></script>
   <script defer src="/static/guest.js"></script>
-  <script defer src="/static/tips.js"></script>
+  <script defer src="/static/tips.js?v=20261205-1"></script>
 </head>
 <body>
 <main class="shell narrow guest-board">
@@ -32,11 +31,11 @@
   <div id="flash" class="hidden" role="status" aria-live="polite"></div>
   <p id="loading" class="muted small">Loading event requests…</p>
   <div id="board" class="hidden stack">
-    <section class="panel entry-panel" aria-labelledby="entry-heading">
+    <section class="entry-panel" aria-labelledby="entry-heading">
       <p class="event-context hidden" id="event-name"></p>
       <h1 id="entry-heading">Request a Song</h1>
       <p id="closed-message" class="muted small hidden"></p>
-      <form id="entry" class="stack hidden">
+      <form id="entry" class="panel stack hidden">
         <div id="catalog-entry" class="song-picker">
           <div class="floating-field">
             <input type="search" id="lookup" maxlength="120" autocomplete="off" placeholder=" ">
@@ -85,7 +84,9 @@
         <div class="hidden"><label for="website">Website</label><input id="website" tabindex="-1" autocomplete="off"></div>
       </form>
     </section>
-    <section id="queue" class="panel request-panel hidden" aria-label="Song Queue">
+    <section id="queue" class="request-panel hidden" aria-label="Song Queue">
+      <p class="eyebrow">GUEST FAVORITES</p>
+      <h2 class="section-heading">Song Queue</h2>
       <div class="queue-tabs" role="group" aria-label="Show Songs">
         <button type="button" data-filter="queue" aria-pressed="true">In the Queue</button>
         <button type="button" data-filter="played" aria-pressed="false">Played</button>
