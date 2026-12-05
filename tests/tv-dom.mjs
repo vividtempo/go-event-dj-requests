@@ -12,8 +12,14 @@ w.Image=function(){const image=w.document.createElement('img');Object.defineProp
 w.eval(read('tv-playlist.js'));w.eval(read('tv.js'));const flush=()=>new Promise(resolve=>setImmediate(resolve));await flush();
 const doc=w.document;
 assert.equal(doc.getElementById('event-title').textContent,'<script>bad</script>');assert.equal(doc.querySelectorAll('#event-title script').length,0);
-assert.equal(doc.querySelectorAll('#pending-list .song-row').length,6);assert.match(doc.getElementById('page-status').textContent,/1 of 2/);
-now=10000;intervals[0]();assert.equal(doc.querySelectorAll('#pending-list .song-row').length,2);assert.match(doc.getElementById('pending-list').textContent,/Song 7/);
+assert.equal(doc.querySelectorAll('#pending-list .song-row').length,5);assert.match(doc.getElementById('page-status').textContent,/1 of 2/);
+now=10000;intervals[0]();assert.equal(doc.querySelectorAll('#pending-list .song-row').length,3);assert.match(doc.getElementById('pending-list').textContent,/Song 6/);
+// A narrow display must reflow without losing queue order or leaving an empty page.
+w.innerWidth=390;w.dispatchEvent(new w.Event('resize'));
+assert.equal(doc.querySelectorAll('#pending-list .song-row').length,2);assert.match(doc.getElementById('page-status').textContent,/1 of 4/);
+assert.match(doc.querySelector('#pending-list .song-title').textContent,/Song 1/);
+w.innerWidth=1920;w.dispatchEvent(new w.Event('resize'));
+assert.equal(doc.querySelectorAll('#pending-list .song-row').length,5);assert.match(doc.getElementById('page-status').textContent,/1 of 2/);
 async function poll(){const timer=timers.filter(t=>t.ms===5000).at(-1);await timer.fn();await flush();}
 data.slides=[{id:1,label:'Welcome',url:'/slide1.png'},{id:2,label:'Event banner',url:'/slide2.png'}];await poll();now=20000;intervals[0]();assert.equal(doc.getElementById('image-slide').hidden,false);assert.equal(doc.querySelector('#image-slide img').alt,'Welcome');
 offline=true;await poll();assert.equal(doc.getElementById('connection-status').hidden,false);assert.equal(doc.querySelector('#image-slide img').alt,'Welcome');
