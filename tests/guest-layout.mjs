@@ -23,6 +23,7 @@ try {
         await page.route(song.artwork_url, async route => route.fulfill({contentType:'image/png', body:await readFile(localCover)}));
         await page.route('http://fixture.test/**', async route => {
             const path = new URL(route.request().url()).pathname;
+            if (path === '/api/tips/config') return route.fulfill({json:{enabled:false}});
             if (path === '/api/board') return route.fulfill({json: {
                 state: 'open', event, requests, active_guests: 1,
                 links: {booking_url:'https://example.org/book', tip_url:'https://example.org/tip', review_url:'https://example.org/review',
@@ -35,6 +36,8 @@ try {
             if (path === '/api/catalog') return route.fulfill({json: {songs: [song]}});
             if (path.startsWith('/api/admin/')) {
                 const responses = {
+                    '/api/admin/stripe': {enabled:false}, '/api/admin/push/config': {enabled:false},
+                    '/api/admin/events/1/tip-analytics': {}, '/api/admin/events/1/tv': {slides:[]},
                     '/api/admin/me': {csrf:'fixture'},
                     '/api/admin/events': {events:[event]},
                     '/api/admin/events/1/requests': {requests:[{...song, status:'accepted', requester_name:'Sam', guest_number:1, request_number:1, request_total:2, note:'For the DJ', created_at:1700000000}, {...manualSong, guest_number:1, request_number:2, request_total:2}], active_guests:1},
@@ -44,7 +47,7 @@ try {
                 return route.fulfill({json:responses[path]});
             }
             const file = {'/requests':'/static/guest.html', '/admin':'/static/admin.html'}[path] || path;
-            const types = {'.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.svg':'image/svg+xml', '.woff2':'font/woff2', '.png':'image/png'};
+            const types = {'.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.svg':'image/svg+xml', '.woff2':'font/woff2', '.png':'image/png', '.webp':'image/webp'};
             await route.fulfill({body: await readFile(new URL('../public_html'+file, import.meta.url)), contentType: types[extname(file)]});
         });
         await page.goto('http://fixture.test/requests');
@@ -150,6 +153,13 @@ try {
         assert.equal(await card.locator('.note').textContent(), 'For the DJ');
         assert.equal(await page.locator('.queue-card').last().locator('.music-tile').count(), 1);
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth === document.documentElement.clientWidth));
+        const filter = page.getByLabel('Find in this queue');
+        await filter.fill('Sam');
+        assert.equal(await page.locator('.queue-card').count(), 1);
+        await filter.fill('no match');
+        assert.equal(await page.locator('.queue-card').count(), 0);
+        await filter.press('Escape');
+        assert.equal(await page.locator('.queue-card').count(), 2);
         await page.close();
     }
     console.log('Guest form, voting, and shared track layouts passed on the guest and DJ pages.');

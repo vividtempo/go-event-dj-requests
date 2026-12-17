@@ -73,7 +73,24 @@ function copySongButton(song) {
     return button;
 }
 
+// Search only the current view. Polling, counts, and action IDs still use the original queue.
+const queueSearch = $('find-request');
+const clearQueueFilter = document.querySelector('[data-clear-filter]');
+queueSearch?.addEventListener('input', renderQueue);
+clearQueueFilter?.addEventListener('click', () => {
+    queueSearch.value = '';
+    renderQueue();
+    queueSearch.focus();
+});
+queueSearch?.addEventListener('keydown', e => {
+    if (e.key === 'Escape') clearQueueFilter.click();
+});
+let filterEvent;
 function renderQueue() {
+    if (filterEvent !== selectedEvent && queueSearch) {
+        queueSearch.value = '';
+        filterEvent = selectedEvent;
+    }
     const box = $('queue-list');
     box.replaceChildren();
     const views = {
@@ -87,7 +104,19 @@ function renderQueue() {
         tab.setAttribute('aria-pressed', String(status === statusFilter));
         tab.textContent = labels[status]+' ('+views[status].length+')';
     }
-    const filtered = views[statusFilter];
+    const term = queueSearch?.value.trim().toLowerCase() || '';
+    const filtered = !term ? views[statusFilter] : views[statusFilter].filter(song =>
+        [song.title, song.artist, song.requester_name, song.guest_number].join(' ').toLowerCase().includes(term));
+    if (clearQueueFilter) {
+        clearQueueFilter.hidden = !term;
+        const count = document.querySelector('[data-filter-count]');
+        const label = term ? filtered.length+' of '+views[statusFilter].length+' requests' : '';
+        if (count.textContent !== label) count.textContent = label;
+    }
+    if (term && !filtered.length) {
+        box.append(el('div','empty','No match in this view. Try another title, artist or name.'));
+        return;
+    }
     if (!filtered.length) box.append(el('div', 'empty', statusFilter === 'queue' ? 'No songs in the queue.' : 'No '+statusFilter+' requests.'));
     for (const song of filtered) {
         const card = el('article', 'request-row queue-card');

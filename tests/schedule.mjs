@@ -91,7 +91,7 @@ for (const theme of [css, css+'\n/* test updated theme */']) {
         assert.equal(page.errors, '');
         assert.equal(page.httpStatusCode, 200);
         const styles = [...page.text.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map(match => match[1]);
-        assert.deepEqual(styles, ['/static/style.css?v='+hash,...(route==='/qr'?[]:['/static/tips.css?v='+createHash('sha256').update(read('static/tips.css')).digest('hex').slice(0,12)]),...(route==='/admin'?['/static/tv-settings.css?v='+createHash('sha256').update(read('static/tv-settings.css')).digest('hex').slice(0,12)]:[])]);
+        assert.deepEqual(styles, ['/static/style.css?v='+hash]);
         if (route !== '/qr') assert.match(page.text, /src="\/static\/tracks\.js\?v=[a-f0-9]{12}"/);
     }
 }

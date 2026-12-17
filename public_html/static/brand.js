@@ -21,12 +21,13 @@
       frames.forEach(frame => {
         const animation = lottie.loadAnimation({
           container: frame.querySelector('.brand-animation'),
-          renderer: 'svg', loop: true, autoplay: false,
+          renderer: 'svg', loop: false, autoplay: false,
           animationData: JSON.parse(JSON.stringify(data)),
           rendererSettings: { preserveAspectRatio: 'xMidYMid meet' }
         });
         animations.push(animation);
         animation.addEventListener('DOMLoaded', () => {
+          animation.setSpeed(2.1);
           frame.classList.add('animated');
           if (!document.hidden) animation.play();
         });

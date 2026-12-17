@@ -6,7 +6,7 @@
   <meta name="theme-color">
   <title>Song Requests | Go Event DJ</title>
   <link rel="icon" href="/static/images/favicon-96x96.png">
-  <link rel="stylesheet" href="/static/style.css?v=20261205-1">
+  <link rel="stylesheet" href="/static/style.css">
   <script defer src="/static/vendor/lottie_light.min.js"></script>
   <script defer src="/static/brand.js"></script>
   <script defer src="/static/icons.js"></script>
@@ -32,8 +32,7 @@
   <p id="loading" class="muted small">Loading event requests…</p>
   <div id="board" class="hidden stack">
     <section class="entry-panel" aria-labelledby="entry-heading">
-      <p class="event-context hidden" id="event-name"></p>
-      <h1 id="entry-heading">Request a Song</h1>
+      <!-- Side A guest --><div class="sa-head"><div><p class="event-context hidden" id="event-name"></p><h1 id="entry-heading">Request a Song</h1></div><span class="sa-art" aria-hidden="true"><span class="sa-record"><svg viewBox="0 0 200 200"><defs><path id="groove" d="M100 100m-83 0a83 83 0 1 1 166 0a83 83 0 1 1 -166 0"></path></defs><text font-size="13" letter-spacing="2" fill="currentColor"><textPath href="#groove" textLength="521">GO EVENT DJ • EMERALD COAST • GO EVENT DJ • EMERALD COAST • </textPath></text><circle cx="100" cy="100" r="70" fill="none" stroke="currentColor" opacity=".8"></circle><circle cx="100" cy="100" r="7" fill="var(--navy)"></circle><text x="100" y="72" fill="currentColor" font-size="32" text-anchor="middle" font-weight="800">A</text><text x="100" y="139" fill="currentColor" font-size="15" text-anchor="middle">33 ⅓</text></svg></span><span class="sa-cover"><img src="/static/images/sam.webp" alt="" width="200" height="200"><span>GO · Requests</span></span></span></div><!-- End guest -->
       <p id="closed-message" class="muted small hidden"></p>
       <form id="entry" class="panel stack hidden">
         <div id="catalog-entry" class="song-picker">
