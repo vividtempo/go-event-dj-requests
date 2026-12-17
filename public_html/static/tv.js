@@ -26,11 +26,23 @@
             for(const [i,song] of songs.slice(offset,offset+pageSize()).entries()){
                 const row=node('article','queue-card song-row'),fallback=node('span','track-cover cover','♫');
                 row.append(node('span','rank',offset+i+1));
+                const credit=node('div','track-credit');
+                credit.append(node('div','song-artist',song.artist));
                 if(/^https:\/\/[a-z0-9-]+\.mzstatic\.com\/image\//i.test(song.artwork_url||'')){
-                    const image=node('img','track-cover cover');image.alt='';image.src=song.artwork_url;
-                    image.addEventListener('error',()=>image.replaceWith(fallback),{once:true});row.append(image);
+                    const image=node('img','track-cover cover');image.alt='';
+                    image.referrerPolicy='no-referrer';
+                    if(/^https:\/\/(music|itunes)\.apple\.com\//i.test(song.store_url||'')){
+                        const link=node('a','store-badge'),badge=node('img');
+                        link.href=song.store_url;link.target='_blank';link.rel='noopener noreferrer';
+                        link.setAttribute('aria-label',song.title+' by '+song.artist+' on the iTunes Store');
+                        badge.src='/static/images/itunes-store-small.svg';badge.alt='iTunes Store';
+                        link.append(badge);credit.append(link);
+                    }
+                    image.addEventListener('error',()=>{
+                        image.replaceWith(fallback);credit.querySelector('.store-badge')?.remove();
+                    },{once:true});image.src=song.artwork_url;row.append(image);
                 }else row.append(fallback);
-                const identity=node('div','song');identity.append(node('div','song-title',song.title),node('div','song-artist',song.artist));
+                const identity=node('div','song');identity.append(node('div','song-title',song.title),credit);
                 const score=node('div','tv-score',song.votes);score.append(node('small','',song.votes===1?'VOTE':'VOTES'));row.append(identity,score);list.append(row);
             }
             if(!songs.length)list.append(node('p','empty',index?'Accepted songs will appear here.':'Your requests will appear here.'));

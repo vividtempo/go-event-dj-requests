@@ -7,10 +7,17 @@ const dom=new JSDOM(read('tv.html'),{url:'https://requests.example.test/tv/'+'a'
 const w=dom.window;const timers=[],intervals=[];let now=0,offline=false;
 w.setTimeout=(fn,ms)=>{timers.push({fn,ms});return timers.length;};w.clearTimeout=()=>{};w.setInterval=fn=>intervals.push(fn);w.Date.now=()=>now;
 let data={title:'<script>bad</script>',requests_open:true,request_count:8,guest_count:2,show_requests:true,interval_seconds:10,request_url:'https://requests.example.test/requests',slides:[],requests:Array.from({length:8},(_,i)=>({id:i+1,title:'Song '+(i+1),artist:'Artist',status:'pending',votes:8-i,artwork_url:''}))};
+data.requests[0].artwork_url='https://is1-ssl.mzstatic.com/image/test.jpg';
+data.requests[0].store_url='https://music.apple.com/us/album/test';
 w.fetch=async()=>{if(offline)throw Error('offline');return {ok:true,json:async()=>structuredClone(data)};};
 w.Image=function(){const image=w.document.createElement('img');Object.defineProperty(image,'complete',{get:()=>true});Object.defineProperty(image,'naturalWidth',{get:()=>1920});return image;};
 w.eval(read('tv-playlist.js'));w.eval(read('tv.js'));const flush=()=>new Promise(resolve=>setImmediate(resolve));await flush();
 const doc=w.document;
+assert.equal(doc.querySelector('.song-row img.track-cover').src,data.requests[0].artwork_url);
+assert.equal(doc.querySelector('.song-row .store-badge').href,data.requests[0].store_url);
+doc.querySelector('.song-row img.track-cover').dispatchEvent(new w.Event('error'));
+assert.ok(doc.querySelector('.song-row span.cover'));
+assert.equal(doc.querySelector('.song-row .store-badge'),null);
 assert.equal(doc.getElementById('event-title').textContent,'<script>bad</script>');assert.equal(doc.querySelectorAll('#event-title script').length,0);
 assert.equal(doc.querySelectorAll('#pending-list .song-row').length,5);assert.match(doc.getElementById('page-status').textContent,/1 of 2/);
 now=10000;intervals[0]();assert.equal(doc.querySelectorAll('#pending-list .song-row').length,3);assert.match(doc.getElementById('pending-list').textContent,/Song 6/);

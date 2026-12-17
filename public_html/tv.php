@@ -136,7 +136,11 @@ function tv_board(array $display): array {
     // Reuse queue ordering, then explicitly allow only audience-facing fields.
     $rows=queue_rows($id,'tv-display'); $songs=[];
     foreach ($rows as $row) if (in_array($row['status'],['pending','accepted'],true)) {
-        $songs[]=array_intersect_key($row,array_flip(['id','title','artist','status','votes','artwork_url']));
+        $song=array_intersect_key($row,array_flip(['id','title','artist','status','votes','artwork_url']));
+        if (!empty($song['artwork_url']) && preg_match('~^https://(?:music|itunes)\.apple\.com/[^\s]+$~iD',$row['store_url']??'')) {
+            $song['store_url']=$row['store_url'];
+        }
+        $songs[]=$song;
     }
     $guests=(int)sql('SELECT COUNT(DISTINCT s.guest_key) FROM request_submitters s JOIN requests r ON r.id=s.request_id WHERE r.event_id=?',[$id])->fetchColumn();
     $count=(int)sql('SELECT COUNT(*) FROM requests WHERE event_id=?',[$id])->fetchColumn();
