@@ -176,7 +176,7 @@ function renderLinks() {
         if (!['https:','mailto:','tel:'].includes(url.protocol)) continue;
         const platform = platforms.find(([host]) => url.hostname === host || url.hostname.endsWith('.'+host));
         const icon = item.icon || (url.protocol === 'tel:' ? 'phone' : url.protocol === 'mailto:' ? 'email' : platform?.[1] || 'link');
-        const link = el('a', 'btn'+(item.icon === 'booking' ? ' primary' : ''));
+        const link = el('a', item.icon === 'booking' ? 'action' : item.icon ? 'line' : 'btn');
         link.href = url.href;
         if (url.protocol === 'https:') { link.target = '_blank'; link.rel = 'noopener noreferrer'; }
         link.append(interfaceIcon(icon));

@@ -1,0 +1,10 @@
+---
+const {title, label, id}=Astro.props
+---
+<div class="rail">
+  <div>
+    {label && <p class="eyebrow">{label}</p>}
+    <h2 id={id}>{title}</h2>
+  </div>
+  <slot />
+</div>

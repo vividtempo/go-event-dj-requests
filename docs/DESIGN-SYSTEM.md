@@ -4,7 +4,9 @@
 
 ## Reference and tokens
 
-Run tools/render.mjs with DJ_SITE_ROOT pointing at the reviewed Go Event DJ directions checkout. The generated part of style.css inherits the Record palette, type, easing and border tokens. It uses the site's variable Montserrat and DM Sans files. The app kit supplies SleeveArt and RecordLabel. Edit shared controls after the App tokens marker. Edit astro/ for page structure, then regenerate and review all four HTML files.
+Run `node tools/render.mjs` with DJ_SITE_ROOT pointing at a reviewed checkout of `codex/go-event-dj-directions`. The Record layout supplies record-base.css, record.css, the variable fonts and the Logo, Arrow, Sleeve and RecordLabel components. The renderer compiles the sleeve behavior into an external script, converts the two supported arrow angles to classes, and uses locally served brand files. The request app keeps its own head and navigation so marketing scripts and booking forms stay off private pages.
+
+Edit the Astro components in astro/. Mast and Rail provide the app's shared navigation and section structure. Keep app variables between the App tokens and Record components markers in style.css. Write shared controls after the BASE, TYPE, AND SHARED COMPONENTS marker. Regenerate the four screens, stylesheet and sleeve.js together. Run the design, guest layout, TV, payment and screen checks before publishing.
 
 ## Shared components
 

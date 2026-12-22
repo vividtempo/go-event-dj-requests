@@ -9,32 +9,41 @@
     <link rel="icon" type="image/png" sizes="96x96" href="/static/images/favicon-96x96.png">
     <link rel="stylesheet" href="/static/style.css">
 
+
     <script defer src="/static/qr.js"></script><script defer src="/static/vendor/lottie_light.min.js"></script><script defer src="/static/brand.js"></script>
   </head>
   <body class="vinyl">
-<main class="shell qr-page">
-<div class="brand brand-lockup"><span class="brand-logo-frame">
-  <img class="brand-logo" src="/static/images/go-event-dj-logo.svg?v=white" alt="Go Event DJ" width="451" height="161">
-  <span class="brand-animation" aria-hidden="true"></span>
-</span></div><span class="sa-record" aria-hidden="true"><svg viewBox="0 0 200 200">
-  <defs>
-    <path id="groove" d="M100 100m-83 0a83 83 0 1 1 166 0a83 83 0 1 1 -166 0"></path>
-  </defs>
-  <text font-size="13" letter-spacing="2" fill="currentColor">
-    <textPath href="#groove" textLength="521">
-      GO EVENT DJ • EMERALD COAST • GO EVENT DJ • EMERALD COAST •
-    </textPath>
-  </text>
-  <circle cx="100" cy="100" r="70" fill="none" stroke="currentColor" opacity=".8"></circle>
-  <circle cx="100" cy="100" r="7" fill="var(--navy)"></circle>
-  <text x="100" y="72" fill="currentColor" font-size="32" text-anchor="middle" font-weight="800">
-    A
-  </text>
-  <text x="100" y="139" fill="currentColor" font-size="15" text-anchor="middle">
-    33 ⅓
-  </text>
-</svg></span>
-<h1 class="big space-top">Got a song request?</h1><p class="muted">Scan the code to request a song or vote for guest favorites.</p><img id="qr-code" class="qr-code" src="/api/admin/qr.png" alt="QR code for the song request page"><p class="url" id="qr-link"></p><p class="small">Requests are subject to DJ discretion.</p><p class="hint no-print" id="config-warning"></p>
-<button class="btn primary no-print" id="print">Print this sign</button></main>
-</body>
+    <a class="skip" href="#main">Skip to content</a>
+<header class="mast">
+  <a href="/requests" aria-label="Go Event DJ requests"><span class="logo" role="img" aria-label="Go Event DJ"><span class="brand-mark" aria-hidden="true">
+  <img src="/static/images/go-event-dj-logo.svg" width="126" height="45" alt="">
+  <span class="spinning-mark"></span>
+</span></span></a>
+
+
+  <a class="book" href="/admin" rel="noopener">
+    DJ dashboard <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" class="arrow-out">
+  <path d="M2 12h19m-8-8 8 8-8 8"></path>
+</svg>
+  </a>
+</header>
+
+  <main class="record-store qr-page" id="main">
+    <div class="liner">
+      <p class="eyebrow">Go Event DJ · Song requests</p>
+      <h1>Got a song request<span>?</span></h1>
+      <p>Scan to request a song or vote for your favorites.</p>
+      <button class="action no-print" id="print">Print this sign <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" class="arrow-out">
+  <path d="M2 12h19m-8-8 8 8-8 8"></path>
+</svg></button>
+      <p class="no-print" id="config-warning" role="status"></p>
+    </div>
+    <figure class="quotes">
+      <img id="qr-code" class="qr-code" src="/api/admin/qr.png" width="400" height="400" alt="QR code for the song request page">
+      <figcaption id="qr-link"></figcaption>
+    </figure>
+  </main>
+
+
+  </body>
 </html>

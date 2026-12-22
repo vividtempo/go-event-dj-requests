@@ -1,0 +1,18 @@
+---
+import Brand from "./Brand.astro"
+import Arrow from "@site/src/components/record/Arrow.astro"
+const {page}=Astro.props
+const admin=page==="admin"
+---
+<a class="skip" href="#main">Skip to content</a>
+<header class="mast">
+  <a href="/requests" aria-label="Go Event DJ requests"><Brand /></a>
+  {page==="guest" && <span id="presence" class="presence hidden">
+    <svg class="link-icon" aria-hidden="true"><use href="/static/images/guest-link-icons.svg?v=3#guests"/></svg>
+    <span id="presence-count"></span>
+  </span>}
+  {admin && <span class="eyebrow">SONG REQUEST MANAGER</span>}
+  <a class="book" href={admin?"/requests":"/admin"} target={admin?"_blank":undefined} rel="noopener">
+    {admin?"Guest page":page==="qr"?"DJ dashboard":"DJ Login"} <Arrow angle={-45} size={18}/>
+  </a>
+</header>

@@ -12,23 +12,32 @@
       <link rel="manifest" href="/static/dj.webmanifest">
       <link rel="apple-touch-icon" href="/static/images/favicon-96x96.png">
 
+    <script defer src="/static/sleeve.js"></script>
     <script defer src="/static/icons.js"></script><script defer src="/static/tracks.js"></script><script defer src="/static/admin.js"></script><script defer src="/static/tip-analytics.js"></script><script defer src="/static/stripe-settings.js"></script><script defer src="/static/event-editor.js"></script><script defer src="/static/dj-notifications.js"></script><script defer src="/static/vendor/lottie_light.min.js"></script><script defer src="/static/brand.js"></script><script defer src="/static/tv-settings.js"></script>
   </head>
   <body class="vinyl">
-<main class="shell">
-<div class="top"><a class="brand brand-lockup" href="/requests"><span class="brand-logo-frame">
-  <img class="brand-logo" src="/static/images/go-event-dj-logo.svg?v=white" alt="Go Event DJ" width="451" height="161">
-  <span class="brand-animation" aria-hidden="true"></span>
-</span><small>SONG REQUEST MANAGER</small></a><nav><a href="/requests" target="_blank" rel="noopener">Guest page</a></nav></div>
+    <a class="skip" href="#main">Skip to content</a>
+<header class="mast">
+  <a href="/requests" aria-label="Go Event DJ requests"><span class="logo" role="img" aria-label="Go Event DJ"><span class="brand-mark" aria-hidden="true">
+  <img src="/static/images/go-event-dj-logo.svg" width="126" height="45" alt="">
+  <span class="spinning-mark"></span>
+</span></span></a>
+
+  <span class="eyebrow">SONG REQUEST MANAGER</span>
+  <a class="book" href="/requests" target="_blank" rel="noopener">
+    Guest page <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" class="arrow-out">
+  <path d="M2 12h19m-8-8 8 8-8 8"></path>
+</svg>
+  </a>
+</header>
+
+<main id="main" class="control-center">
 <div id="flash" class="hidden" role="status" aria-live="polite"></div>
-<section id="login-screen" class="panel login"><div class="sa-head">
-  <div>
-    <p class="event-context">DJ Control Center</p>
-    <h1>Admin sign in</h1>
-  </div>
-  <span class="sa-art" aria-hidden="true">
-  <span class="sa-record">
-    <svg viewBox="0 0 200 200">
+<section id="login-screen" class="record-store login"><div class="release" data-label="Flip for music notes" data-cover="DJ Sam Hill in a red jacket">
+  <button class="pressing" aria-label="DJ Sam Hill in a red jacket. Flip for music notes" aria-pressed="false">
+    <span class="disc" aria-hidden="true">
+      <span class="label">
+        <svg viewBox="0 0 200 200">
   <defs>
     <path id="groove" d="M100 100m-83 0a83 83 0 1 1 166 0a83 83 0 1 1 -166 0"></path>
   </defs>
@@ -46,50 +55,92 @@
     33 ⅓
   </text>
 </svg>
-  </span>
-  <span class="sa-cover">
-    <img src="/static/images/sam.webp" alt="" width="200" height="200">
-    <span>GO · DJ controls</span>
-  </span>
-</span>
-</div><p class="muted small">Sign in with your DJ password to manage events and song requests.</p>
+      </span>
+    </span>
+    <span class="jacket">
+      <span class="face front">
+        <span class="obi">
+          <b>GO</b>
+          <span>Emerald Coast Sessions</span>
+          <b>01</b>
+        </span>
+        <img src="/static/images/sam.webp" sizes="(max-width:740px) 65vw, 33vw" fetchpriority="high" alt="DJ Sam Hill in a red jacket">
+        <span class="imprint" aria-hidden="true">
+          <b>GO EVENT DJ</b>
+          <span>STEREO</span>
+        </span>
+      </span>
+      <span class="face back" aria-hidden="true">
+        <b>In the mix.</b>
+        <span>
+            01 &nbsp; Your must-plays
+          </span><span>
+            02 &nbsp; Clean edits, always
+          </span><span>
+            03 &nbsp; A do-not-play list
+          </span>
+        <span class="genres">
+          R&amp;B to country, gospel to Afrobeats. You pick your favorites. I mix them live.
+        </span>
+      </span>
+    </span>
+  </button>
+  <button class="flip">
+    <svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" fill="none" aria-hidden="true">
+      <path d="M3 11a9 9 0 0 1 16-5l2 3m0-6v6h-6m6 4A9 9 0 0 1 5 18l-2-3m0 6v-6h6"></path>
+    </svg>
+    <span>Flip for music notes</span>
+  </button>
+  <span class="notes" aria-live="polite"></span>
+</div>
+<div class="liner">
+  <p class="eyebrow">DJ Control Center</p>
+  <h1 class="punctuated">Admin sign in</h1>
+  <p class="muted small">Sign in with your DJ password to manage events and song requests.</p>
 <form id="login-form" class="stack space-top">
 <div class="field">
 <label for="password">Admin password</label><input type="password" autocomplete="current-password" id="password" required></div>
 <button class="btn primary full" id="login-btn">Sign in</button>
 </form>
-</section>
+
+</div></section>
 <div id="dashboard" class="hidden">
-<div class="row wrap space-bottom">
-<h1>DJ Control Center</h1>
-<button class="btn ghost small" id="logout">Sign out</button></div>
+<div class="console-head">
+<div class="row wrap"><h1 class="display punctuated">DJ Control Center</h1>
+<button class="line" id="logout">Sign out</button></div></div>
 <div class="section-nav">
 <button class="btn small active" data-tab="live">Live Queue</button>
 <button class="btn small" data-tab="events">Events</button>
 <button class="btn small" data-tab="settings">Settings</button></div>
-<section id="live-tab" class="stack">
+<section id="live-tab">
   <section class="queue-panel" aria-label="Request queue">
-    <div class="sa-console">
-    <div class="section-title">
-<h2 id="queue-event-name">Select an event</h2><span id="queue-state" class="badge hidden"></span></div>
+    <div class="console-info">
+    <div class="rail">
+  <div>
+    <p class="eyebrow">Now managing</p>
+    <h2 id="queue-event-name">Select an event</h2>
+  </div>
+  <span id="queue-state" class="badge hidden"></span>
+</div>
     <div id="queue-event-controls" class="actions queue-event-controls"></div>
     <dl class="queue-stats">
   <div><dt>Active guests</dt><dd id="active-guests">0</dd></div>
   <div><dt>Requests</dt><dd id="total-requests">0</dd></div>
   <div><dt>Played</dt><dd id="played-requests">0</dd></div>
 </dl></div>
+<div class="tracks queue-workspace">
 <div class="queue-tabs" id="status-tabs" role="group" aria-label="Queue Views">
 <button type="button" data-status="queue" aria-pressed="true">In the Queue</button>
 <button type="button" data-status="played" aria-pressed="false">Played</button>
 <button type="button" data-status="declined" aria-pressed="false">Declined</button></div>
-<div class="sa-search">
+<div class="queue-search">
 <label for="find-request">Find in this queue</label><input id="find-request" type="text" autocomplete="off" placeholder="Song, artist or guest">
 <button type="button" class="btn ghost" data-clear-filter hidden>Clear</button><span class="small" role="status" data-filter-count></span></div>
 <div id="queue-list" class="request-list space-top" aria-live="polite"></div>
     <div class="queue-footer">
 <div id="active-summary" class="session-summary"></div>
 <button class="btn small ghost" id="refresh">Refresh</button></div>
-  </section>
+  </div></section>
 </section>
 <section id="events-tab" class="hidden stack">
 <section class="panel">
@@ -152,7 +203,7 @@
 <h2>Permanent QR code</h2><p class="muted small" id="qr-url">Open your published address to generate the final QR code.</p><a class="btn" href="/qr" target="_blank" rel="noopener">View / print QR sign</a><p class="hint space-top">Before printing, check that the QR code opens your permanent guest request page.</p>
 </section>
 </section></div>
-<footer class="footer">GO EVENT DJ · Vivid Tempo LLC</footer></main>
+</main>
 <dialog id="event-editor" class="panel event-editor" aria-labelledby="edit-event-title">
   <form id="edit-event-form" class="stack">
     <h2 id="edit-event-title">Edit Event</h2>
@@ -206,5 +257,11 @@
 <div class="actions space-top">
 <button id="tv-close" class="btn ghost" type="button">Done</button></div>
 </dialog>
-</body>
+
+    <footer class="end">
+      <span>Go Event DJ</span>
+      <span>Vivid Tempo LLC</span>
+      <a class="line" href="#main">Back to top ↑</a>
+    </footer>
+  </body>
 </html>

@@ -1,11 +1,19 @@
 ---
 import Frame from "./Frame.astro"
-import Brand from "./Brand.astro"
-import RecordLabel from "@site/src/components/record/RecordLabel.astro"
+import Arrow from "@site/src/components/record/Arrow.astro"
 ---
-<Frame page="qr" title="Song Requests QR Sign" scripts={["qr.js", "vendor/lottie_light.min.js", "brand.js"]}>
-<main class="shell qr-page">
-<div class="brand brand-lockup"><Brand /></div><span class="sa-record" aria-hidden="true"><RecordLabel /></span>
-<h1 class="big space-top">Got a song request?</h1><p class="muted">Scan the code to request a song or vote for guest favorites.</p><img id="qr-code" class="qr-code" src="/api/admin/qr.png" alt="QR code for the song request page"><p class="url" id="qr-link"></p><p class="small">Requests are subject to DJ discretion.</p><p class="hint no-print" id="config-warning"></p>
-<button class="btn primary no-print" id="print">Print this sign</button></main>
+<Frame page="qr" title="Song Requests QR Sign" scripts={["qr.js","vendor/lottie_light.min.js","brand.js"]}>
+  <main class="record-store qr-page" id="main">
+    <div class="liner">
+      <p class="eyebrow">Go Event DJ · Song requests</p>
+      <h1>Got a song request<span>?</span></h1>
+      <p>Scan to request a song or vote for your favorites.</p>
+      <button class="action no-print" id="print">Print this sign <Arrow angle={-45} size={18}/></button>
+      <p class="no-print" id="config-warning" role="status"></p>
+    </div>
+    <figure class="quotes">
+      <img id="qr-code" class="qr-code" src="/api/admin/qr.png" width="400" height="400" alt="QR code for the song request page"/>
+      <figcaption id="qr-link"></figcaption>
+    </figure>
+  </main>
 </Frame>

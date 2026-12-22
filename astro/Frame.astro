@@ -1,4 +1,5 @@
 ---
+import Mast from "./Mast.astro"
 const {page, title, scripts} = Astro.props
 ---
 <!doctype html>
@@ -15,7 +16,16 @@ const {page, title, scripts} = Astro.props
       <link rel="manifest" href="/static/dj.webmanifest"/>
       <link rel="apple-touch-icon" href="/static/images/favicon-96x96.png"/>
     </>}
+    {(page==="guest"||page==="admin") && <script is:inline defer src="/static/sleeve.js"></script>}
     {scripts.map(file=><script is:inline defer src={"/static/"+file}></script>)}
   </head>
-  <body class:list={["vinyl",{"tv-display":page==="tv"}]}><slot /></body>
+  <body class:list={["vinyl",{"tv-display":page==="tv"}]}>
+    {page!=="tv" && <Mast page={page}/>}
+    <slot />
+    {(page==="guest"||page==="admin") && <footer class="end">
+      <span>Go Event DJ</span>
+      <span>{page==="guest"?"Music requests are subject to DJ discretion.":"Vivid Tempo LLC"}</span>
+      <a class="line" href="#main">Back to top ↑</a>
+    </footer>}
+  </body>
 </html>

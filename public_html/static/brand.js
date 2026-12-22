@@ -1,9 +1,9 @@
 (() => {
   const themeColor = document.querySelector('meta[name="theme-color"]');
-  if (themeColor) themeColor.content = getComputedStyle(document.documentElement).getPropertyValue('--navy').trim();
+  if (themeColor) themeColor.content = getComputedStyle(document.documentElement).getPropertyValue('--blue').trim();
 
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const frames = [...document.querySelectorAll('.brand-logo-frame')];
+  const frames = [...document.querySelectorAll('.brand-mark')];
   let animations = [];
   let generation = 0;
 
@@ -11,7 +11,7 @@
     const current = ++generation;
     animations.forEach(animation => animation.destroy());
     animations = [];
-    frames.forEach(frame => frame.classList.remove('animated'));
+    frames.forEach(frame => frame.classList.remove('playing'));
     if (motion.matches || !window.lottie) return;
     try {
       const response = await fetch('/static/images/go-event-dj-logo.json');
@@ -20,7 +20,7 @@
       if (current !== generation) return;
       frames.forEach(frame => {
         const animation = lottie.loadAnimation({
-          container: frame.querySelector('.brand-animation'),
+          container: frame.querySelector('.spinning-mark'),
           renderer: 'svg', loop: false, autoplay: false,
           animationData: JSON.parse(JSON.stringify(data)),
           rendererSettings: { preserveAspectRatio: 'xMidYMid meet' }
@@ -28,10 +28,10 @@
         animations.push(animation);
         animation.addEventListener('DOMLoaded', () => {
           animation.setSpeed(2.1);
-          frame.classList.add('animated');
+          frame.classList.add('playing');
           if (!document.hidden) animation.play();
         });
-        animation.addEventListener('data_failed', () => frame.classList.remove('animated'));
+        animation.addEventListener('data_failed', () => frame.classList.remove('playing'));
       });
     } catch {
       // Keep the accessible static logo if the animation cannot load.

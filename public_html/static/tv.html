@@ -9,12 +9,18 @@
     <link rel="icon" type="image/png" sizes="96x96" href="/static/images/favicon-96x96.png">
     <link rel="stylesheet" href="/static/style.css">
 
+
     <script defer src="/static/tv-playlist.js"></script><script defer src="/static/tv.js"></script>
   </head>
   <body class="vinyl tv-display">
+
+
 <main id="request-slide" hidden>
   <div class="tv-masthead">
-    <img class="tv-logo" src="/static/images/go-event-dj-logo.svg" alt="Go Event DJ" width="451" height="161">
+    <span class="logo" role="img" aria-label="Go Event DJ"><span class="brand-mark" aria-hidden="true">
+  <img src="/static/images/go-event-dj-logo.svg" width="126" height="45" alt="">
+  <span class="spinning-mark"></span>
+</span></span>
     <span class="tv-brand-label">SONG REQUESTS</span>
   </div>
   <header class="tv-header">
@@ -22,22 +28,32 @@
     <h1 id="event-title"></h1>
     <div class="metrics"><span id="live-label" class="badge open">Requests open</span><span id="request-count">0 requests</span><span id="guest-count">0 guests</span></div>
   </header>
-  <aside class="panel featured qr-panel" aria-label="Join the song requests">
+  <aside class="quotes qr-panel" aria-label="Join the song requests">
     <div class="tv-qr-copy">
-<div class="brand-rule" aria-hidden="true"></div><p class="eyebrow">JOIN IN</p>
+<p class="eyebrow">JOIN IN</p>
 <h2 id="qr-caption">Scan to request or vote</h2><p id="qr-detail" class="muted">Pick a favorite. Vote for the next one.</p></div>
     <img id="request-qr" class="qr-code" alt="Scan to open the guest song request page" width="400" height="400">
     <p class="tv-qr-address">requests.goeventdj.com</p>
   </aside>
   <div class="columns">
     <section class="tv-queue" aria-labelledby="pending-heading">
-      <div class="section-title">
-<h2 id="pending-heading">Pending</h2><span id="pending-count" class="badge pending">0</span></div>
+      <div class="rail">
+  <div>
+
+    <h2 id="pending-heading">Pending</h2>
+  </div>
+  <span id="pending-count" class="badge pending">0</span>
+</div>
       <div id="pending-list" class="tv-song-list"></div>
     </section>
     <section class="tv-queue" aria-labelledby="accepted-heading">
-      <div class="section-title">
-<h2 id="accepted-heading">Accepted</h2><span id="accepted-count" class="badge accepted">0</span></div>
+      <div class="rail">
+  <div>
+
+    <h2 id="accepted-heading">Accepted</h2>
+  </div>
+  <span id="accepted-count" class="badge accepted">0</span>
+</div>
       <div id="accepted-list" class="tv-song-list"></div>
     </section>
   </div>
@@ -47,5 +63,7 @@
 <div id="display-message" role="status">Connecting to your event…</div>
 <span id="connection-status" class="badge closed" role="status" hidden></span>
 <button id="fullscreen" class="btn ghost" type="button">Full screen</button>
-</body>
+
+
+  </body>
 </html>

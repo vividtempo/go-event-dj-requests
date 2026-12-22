@@ -55,6 +55,13 @@ try {
         await page.evaluate(() => document.fonts.ready);
         if(process.env.SHOTS)await page.screenshot({path:'.local/guest-'+width+'.png'});
         assert.equal(await page.locator('#event-name').textContent(), event.name);
+        const sleeve = page.locator('.release .pressing');
+        await page.locator('.flip').press('Enter');
+        assert.equal(await sleeve.getAttribute('aria-pressed'), 'true');
+        assert.equal(await sleeve.evaluate(e => getComputedStyle(e.querySelector('.jacket')).transitionDuration), '0s');
+        await sleeve.press('Space');
+        assert.equal(await sleeve.getAttribute('aria-pressed'), 'false');
+        assert.equal(await page.locator('.queue-jump').getAttribute('href'), '#queue');
         assert.ok(await page.getByRole('heading', {name:'Request a Song'}).isVisible());
         const search = page.getByRole('searchbox', {name:'Search by Song or Artist'});
         assert.equal(await page.getByRole('searchbox').count(), 1);

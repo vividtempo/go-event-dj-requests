@@ -1,28 +1,21 @@
 ---
 import Frame from "./Frame.astro"
-import Brand from "./Brand.astro"
+import Rail from "./Rail.astro"
+import Arrow from "@site/src/components/record/Arrow.astro"
 import Intro from "./Intro.astro"
 ---
 <Frame page="guest" title="Song Requests" scripts={["vendor/lottie_light.min.js", "brand.js", "icons.js", "tracks.js", "guest.js", "tips.js"]}>
-<main class="shell narrow guest-board">
-  <header class="top">
-    <a href="/requests" class="brand brand-lockup">
-      <Brand />
-    </a>
-    <div class="guest-top-tools">
-      <span id="presence" class="presence hidden"><svg class="link-icon" aria-hidden="true"><use href="/static/images/guest-link-icons.svg?v=3#guests"></use></svg><span id="presence-count"></span></span>
-      <nav><a href="/admin">DJ Login</a></nav>
-    </div>
-  </header>
+<main class="guest-board" id="main">
   <div id="flash" class="hidden" role="status" aria-live="polite"></div>
   <p id="loading" class="muted small">Loading event requests…</p>
-  <div id="board" class="hidden stack">
-    <section class="entry-panel" aria-labelledby="entry-heading">
-      <Intro />
+  <div id="board" class="hidden">
+    <section class="record-store entry-panel" aria-labelledby="entry-heading">
+      <Intro>
       <p id="closed-message" class="muted small hidden"></p>
-      <form id="entry" class="panel stack hidden">
+      <form id="entry" class="stack hidden">
         <div id="catalog-entry" class="song-picker">
-          <div class="floating-field">
+          <div class="floating-field search-field">
+            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
             <input type="search" id="lookup" maxlength="120" autocomplete="off" placeholder=" ">
             <label for="lookup">Search by Song or Artist</label>
           </div>
@@ -72,23 +65,25 @@ import Intro from "./Intro.astro"
         <div class="hidden">
 <label for="website">Website</label><input id="website" tabindex="-1" autocomplete="off"></div>
       </form>
+      <a class="line queue-jump" href="#queue">See the queue <Arrow angle={90} size={18}/></a>
+      </Intro>
     </section>
-    <section id="queue" class="request-panel hidden" aria-label="Song Queue">
-      <p class="eyebrow">GUEST FAVORITES</p>
-      <h2 class="section-heading">Song Queue</h2>
+    <section id="queue" class="tracks hidden" aria-label="Song Queue">
+      <Rail label="Guest favorites" title="Song Queue">
       <div class="queue-tabs" role="group" aria-label="Show Songs">
         <button type="button" data-filter="queue" aria-pressed="true">In the Queue</button>
         <button type="button" data-filter="played" aria-pressed="false">Played</button>
       </div>
+      </Rail>
       <div id="requests-list"></div>
     </section>
-    <section class="panel connection-panel hidden" id="external-links" aria-label="Go Event DJ Links">
-      <div id="booking-link" class="booking-link"></div>
+    <section class="quotes connection-panel hidden" id="external-links" aria-label="Go Event DJ Links">
+      <div class="hook">Enjoying the music<span>?</span></div>
       <div class="tiprow" id="guest-link-buttons"></div>
+      <div id="booking-link" class="booking-link"></div>
       <div id="social-links" class="social-links hidden"><h3>Connect With Us</h3>
 <div class="social-row" id="custom-link-buttons"></div></div>
     </section>
   </div>
-  <footer class="footer">Go Event DJ · Music requests subject to DJ discretion</footer>
 </main>
 </Frame>

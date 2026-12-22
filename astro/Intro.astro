@@ -1,11 +1,10 @@
 ---
-import SleeveArt from "@site/scripts/app-kit/SleeveArt.astro"
+import Sleeve from "@site/src/components/record/Sleeve.astro"
 const {admin=false}=Astro.props
 ---
-<div class="sa-head">
-  <div>
-    {admin ? <p class="event-context">DJ Control Center</p> : <p class="event-context hidden" id="event-name"></p>}
-    <h1 id={admin ? undefined : "entry-heading"}>{admin?"Admin sign in":"Request a Song"}</h1>
-  </div>
-  <SleeveArt photo="/static/images/sam.webp" label={admin?"DJ controls":"Requests"}/>
+<Sleeve />
+<div class="liner">
+  {admin ? <p class="eyebrow">DJ Control Center</p> : <p class="eyebrow hidden" id="event-name"></p>}
+  <h1 class="punctuated" id={admin ? undefined : "entry-heading"}>{admin?"Admin sign in":"Request a Song"}</h1>
+  <slot />
 </div>
