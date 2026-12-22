@@ -9,7 +9,7 @@ function tip_config(): array {
     return $c;
 }
 function tip_saved_config_file(): string {
-    // Cloudways may nest the Git checkout. Always keep saved keys outside the actual webroot.
+    // Always keep saved keys outside the actual webroot.
     $root=realpath($_SERVER['DOCUMENT_ROOT']??'');
     $dir=$root?dirname($root).'/private':__DIR__;
     return $dir.'/ged-stripe-sandbox.php';

@@ -1,27 +1,24 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color">
-  <title>Song Requests | Go Event DJ</title>
-  <link rel="icon" href="/static/images/favicon-96x96.png">
-  <link rel="stylesheet" href="/static/style.css">
-  <script defer src="/static/vendor/lottie_light.min.js"></script>
-  <script defer src="/static/brand.js"></script>
-  <script defer src="/static/icons.js"></script>
-  <script defer src="/static/tracks.js"></script>
-  <script defer src="/static/guest.js"></script>
-  <script defer src="/static/tips.js?v=20261205-1"></script>
-</head>
-<body>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color">
+    <meta name="robots" content="noindex,nofollow">
+    <title>Song Requests | Go Event DJ</title>
+    <link rel="icon" type="image/png" sizes="96x96" href="/static/images/favicon-96x96.png">
+    <link rel="stylesheet" href="/static/style.css">
+
+    <script defer src="/static/vendor/lottie_light.min.js"></script><script defer src="/static/brand.js"></script><script defer src="/static/icons.js"></script><script defer src="/static/tracks.js"></script><script defer src="/static/guest.js"></script><script defer src="/static/tips.js"></script>
+  </head>
+  <body class="vinyl">
 <main class="shell narrow guest-board">
   <header class="top">
     <a href="/requests" class="brand brand-lockup">
       <span class="brand-logo-frame">
-        <img class="brand-logo" src="/static/images/go-event-dj-logo.svg?v=white" alt="Go Event DJ" width="451" height="161">
-        <span class="brand-animation" aria-hidden="true"></span>
-      </span>
+  <img class="brand-logo" src="/static/images/go-event-dj-logo.svg?v=white" alt="Go Event DJ" width="451" height="161">
+  <span class="brand-animation" aria-hidden="true"></span>
+</span>
     </a>
     <div class="guest-top-tools">
       <span id="presence" class="presence hidden"><svg class="link-icon" aria-hidden="true"><use href="/static/images/guest-link-icons.svg?v=3#guests"></use></svg><span id="presence-count"></span></span>
@@ -32,7 +29,38 @@
   <p id="loading" class="muted small">Loading event requests…</p>
   <div id="board" class="hidden stack">
     <section class="entry-panel" aria-labelledby="entry-heading">
-      <!-- Side A guest --><div class="sa-head"><div><p class="event-context hidden" id="event-name"></p><h1 id="entry-heading">Request a Song</h1></div><span class="sa-art" aria-hidden="true"><span class="sa-record"><svg viewBox="0 0 200 200"><defs><path id="groove" d="M100 100m-83 0a83 83 0 1 1 166 0a83 83 0 1 1 -166 0"></path></defs><text font-size="13" letter-spacing="2" fill="currentColor"><textPath href="#groove" textLength="521">GO EVENT DJ • EMERALD COAST • GO EVENT DJ • EMERALD COAST • </textPath></text><circle cx="100" cy="100" r="70" fill="none" stroke="currentColor" opacity=".8"></circle><circle cx="100" cy="100" r="7" fill="var(--navy)"></circle><text x="100" y="72" fill="currentColor" font-size="32" text-anchor="middle" font-weight="800">A</text><text x="100" y="139" fill="currentColor" font-size="15" text-anchor="middle">33 ⅓</text></svg></span><span class="sa-cover"><img src="/static/images/sam.webp" alt="" width="200" height="200"><span>GO · Requests</span></span></span></div><!-- End guest -->
+      <div class="sa-head">
+  <div>
+    <p class="event-context hidden" id="event-name"></p>
+    <h1 id="entry-heading">Request a Song</h1>
+  </div>
+  <span class="sa-art" aria-hidden="true">
+  <span class="sa-record">
+    <svg viewBox="0 0 200 200">
+  <defs>
+    <path id="groove" d="M100 100m-83 0a83 83 0 1 1 166 0a83 83 0 1 1 -166 0"></path>
+  </defs>
+  <text font-size="13" letter-spacing="2" fill="currentColor">
+    <textPath href="#groove" textLength="521">
+      GO EVENT DJ • EMERALD COAST • GO EVENT DJ • EMERALD COAST •
+    </textPath>
+  </text>
+  <circle cx="100" cy="100" r="70" fill="none" stroke="currentColor" opacity=".8"></circle>
+  <circle cx="100" cy="100" r="7" fill="var(--navy)"></circle>
+  <text x="100" y="72" fill="currentColor" font-size="32" text-anchor="middle" font-weight="800">
+    A
+  </text>
+  <text x="100" y="139" fill="currentColor" font-size="15" text-anchor="middle">
+    33 ⅓
+  </text>
+</svg>
+  </span>
+  <span class="sa-cover">
+    <img src="/static/images/sam.webp" alt="" width="200" height="200">
+    <span>GO · Requests</span>
+  </span>
+</span>
+</div>
       <p id="closed-message" class="muted small hidden"></p>
       <form id="entry" class="panel stack hidden">
         <div id="catalog-entry" class="song-picker">
@@ -67,7 +95,8 @@
               <button type="button" class="btn" data-tip-amount="20" aria-pressed="false">$20</button>
               <button type="button" class="btn" data-tip-amount="custom" aria-pressed="false">Custom</button>
             </div>
-            <div id="tip-custom" class="field" hidden><label for="tip-amount">Custom tip (USD)</label><input id="tip-amount" inputmode="decimal" value="5" maxlength="6" aria-describedby="tip-amount-hint"><p class="small muted" id="tip-amount-hint">Enter $1–$500.</p></div>
+            <div id="tip-custom" class="field" hidden>
+<label for="tip-amount">Custom tip (USD)</label><input id="tip-amount" inputmode="decimal" value="5" maxlength="6" aria-describedby="tip-amount-hint"><p class="small muted" id="tip-amount-hint">Enter $1–$500.</p></div>
             <p class="small muted">Approve your tip after sending your request. Tips don’t guarantee a song or change the queue.</p>
             <p id="tip-mode-badge" class="badge">Sandbox · Test payments only</p>
           </fieldset>
@@ -77,10 +106,13 @@
             <p id="tip-description" class="small muted">Your tip is optional and does not guarantee your song will be played.</p>
             <div id="tip-status" class="tip-status" role="status" aria-live="polite"></div>
             <div id="tip-checkout"></div>
-            <div class="actions space-top"><button type="button" class="btn" id="tip-retry" hidden>Try loading payment again</button><button type="button" class="btn ghost" id="tip-done">Return to requests</button></div>
+            <div class="actions space-top">
+<button type="button" class="btn" id="tip-retry" hidden>Try loading payment again</button>
+<button type="button" class="btn ghost" id="tip-done">Return to requests</button></div>
           </div>
         </div>
-        <div class="hidden"><label for="website">Website</label><input id="website" tabindex="-1" autocomplete="off"></div>
+        <div class="hidden">
+<label for="website">Website</label><input id="website" tabindex="-1" autocomplete="off"></div>
       </form>
     </section>
     <section id="queue" class="request-panel hidden" aria-label="Song Queue">
@@ -95,12 +127,11 @@
     <section class="panel connection-panel hidden" id="external-links" aria-label="Go Event DJ Links">
       <div id="booking-link" class="booking-link"></div>
       <div class="tiprow" id="guest-link-buttons"></div>
-      <div id="social-links" class="social-links hidden"><h3>Connect With Us</h3><div class="social-row" id="custom-link-buttons"></div></div>
+      <div id="social-links" class="social-links hidden"><h3>Connect With Us</h3>
+<div class="social-row" id="custom-link-buttons"></div></div>
     </section>
   </div>
   <footer class="footer">Go Event DJ · Music requests subject to DJ discretion</footer>
 </main>
-
 </body>
 </html>
-

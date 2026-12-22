@@ -1,0 +1,94 @@
+---
+import Frame from "./Frame.astro"
+import Brand from "./Brand.astro"
+import Intro from "./Intro.astro"
+---
+<Frame page="guest" title="Song Requests" scripts={["vendor/lottie_light.min.js", "brand.js", "icons.js", "tracks.js", "guest.js", "tips.js"]}>
+<main class="shell narrow guest-board">
+  <header class="top">
+    <a href="/requests" class="brand brand-lockup">
+      <Brand />
+    </a>
+    <div class="guest-top-tools">
+      <span id="presence" class="presence hidden"><svg class="link-icon" aria-hidden="true"><use href="/static/images/guest-link-icons.svg?v=3#guests"></use></svg><span id="presence-count"></span></span>
+      <nav><a href="/admin">DJ Login</a></nav>
+    </div>
+  </header>
+  <div id="flash" class="hidden" role="status" aria-live="polite"></div>
+  <p id="loading" class="muted small">Loading event requests…</p>
+  <div id="board" class="hidden stack">
+    <section class="entry-panel" aria-labelledby="entry-heading">
+      <Intro />
+      <p id="closed-message" class="muted small hidden"></p>
+      <form id="entry" class="panel stack hidden">
+        <div id="catalog-entry" class="song-picker">
+          <div class="floating-field">
+            <input type="search" id="lookup" maxlength="120" autocomplete="off" placeholder=" ">
+            <label for="lookup">Search by Song or Artist</label>
+          </div>
+          <p id="search-hint" class="search-hint muted small" role="status"></p>
+          <div id="suggestions" class="suggestions"></div>
+        </div>
+        <div id="song-details" class="stack hidden">
+          <div class="selected-song">
+            <div id="selection" tabindex="-1"></div>
+            <button type="button" id="change-song" class="change-song">Change Song</button>
+          </div>
+          <div class="floating-field">
+            <input id="requester" maxlength="80" autocomplete="given-name" placeholder=" ">
+            <label for="requester">Your Name (Optional)</label>
+          </div>
+          <div class="floating-field">
+            <textarea id="note" maxlength="240" rows="2" placeholder=" "></textarea>
+            <label for="note">Dedication or Special Note (Optional)</label>
+          </div>
+          <fieldset id="tip-options" class="tip-options" hidden>
+            <legend>Add a tip?</legend>
+            <p class="muted small">Optional. Thank you for supporting tonight’s DJ!</p>
+            <div class="tip-amounts" role="group" aria-label="Choose a tip amount">
+              <button type="button" class="btn" data-tip-amount="0" aria-pressed="true">$0</button>
+              <button type="button" class="btn" data-tip-amount="2" aria-pressed="false">$2</button>
+              <button type="button" class="btn" data-tip-amount="5" aria-pressed="false">$5</button>
+              <button type="button" class="btn" data-tip-amount="10" aria-pressed="false">$10</button>
+              <button type="button" class="btn" data-tip-amount="20" aria-pressed="false">$20</button>
+              <button type="button" class="btn" data-tip-amount="custom" aria-pressed="false">Custom</button>
+            </div>
+            <div id="tip-custom" class="field" hidden>
+<label for="tip-amount">Custom tip (USD)</label><input id="tip-amount" inputmode="decimal" value="5" maxlength="6" aria-describedby="tip-amount-hint"><p class="small muted" id="tip-amount-hint">Enter $1–$500.</p></div>
+            <p class="small muted">Approve your tip after sending your request. Tips don’t guarantee a song or change the queue.</p>
+            <p id="tip-mode-badge" class="badge">Sandbox · Test payments only</p>
+          </fieldset>
+          <button class="btn primary full" id="submit-btn" disabled>Send Request</button>
+          <div id="tip-payment" class="tip-payment" hidden>
+            <strong id="tip-heading">Request sent. Complete your optional tip below.</strong>
+            <p id="tip-description" class="small muted">Your tip is optional and does not guarantee your song will be played.</p>
+            <div id="tip-status" class="tip-status" role="status" aria-live="polite"></div>
+            <div id="tip-checkout"></div>
+            <div class="actions space-top">
+<button type="button" class="btn" id="tip-retry" hidden>Try loading payment again</button>
+<button type="button" class="btn ghost" id="tip-done">Return to requests</button></div>
+          </div>
+        </div>
+        <div class="hidden">
+<label for="website">Website</label><input id="website" tabindex="-1" autocomplete="off"></div>
+      </form>
+    </section>
+    <section id="queue" class="request-panel hidden" aria-label="Song Queue">
+      <p class="eyebrow">GUEST FAVORITES</p>
+      <h2 class="section-heading">Song Queue</h2>
+      <div class="queue-tabs" role="group" aria-label="Show Songs">
+        <button type="button" data-filter="queue" aria-pressed="true">In the Queue</button>
+        <button type="button" data-filter="played" aria-pressed="false">Played</button>
+      </div>
+      <div id="requests-list"></div>
+    </section>
+    <section class="panel connection-panel hidden" id="external-links" aria-label="Go Event DJ Links">
+      <div id="booking-link" class="booking-link"></div>
+      <div class="tiprow" id="guest-link-buttons"></div>
+      <div id="social-links" class="social-links hidden"><h3>Connect With Us</h3>
+<div class="social-row" id="custom-link-buttons"></div></div>
+    </section>
+  </div>
+  <footer class="footer">Go Event DJ · Music requests subject to DJ discretion</footer>
+</main>
+</Frame>

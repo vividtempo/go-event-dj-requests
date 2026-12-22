@@ -2,7 +2,7 @@
 
 ## What this is
 
-A small PHP 8.1+ / MySQL app hosted on Cloudways. Repository: `vividtempo/go-event-dj-requests`, branch `main`. Public domain: `requests.goeventdj.com`. GitHub contains the implementation and documentation; private credentials live only on the server.
+The public address is https://requests.goeventdj.com. The interface uses Cloudflare Workers and Astro. The private backend runs PHP and MariaDB on Cloudflare. See the release procedure in README.md.
 
 ## Main pages
 
@@ -43,13 +43,11 @@ DJ Settings provides optional booking, contact (Popl), review, and tip URLs plus
 
 ## Deployment
 
-Cloudways app folder is `qdybfwapyt`. Repository is deployed into its outer `public_html/`; webroot is `public_html/public_html/`. Keep server configuration at outer `public_html/private/config.php`. `base_url` should be `https://requests.goeventdj.com`, without `/requests` or a trailing slash. The app adds `/requests` when generating the QR target. QR images currently come from api.qrserver.com.
-
-Pushes to GitHub do not themselves deploy Cloudways. Pull main through Cloudways Deployment via GIT, then refresh. Preserve the untracked private config file. Do not reimport the original schema to apply routine code changes. Keep APIs and authenticated pages out of cache. The public domain has its own TLS certificate and domain mapping.
+The Worker uses ASSETS for public files and BACKEND for all dynamic operations. Use https://requests.goeventdj.com as the base URL. QR generation adds /requests. Never import the initial schema over an active database. Keep private routes out of cache.
 
 ## Branding
 
-Navy #010E3B, red #D8315B, blue #1955BD, Montserrat. Screen logos are white with a transparent background. The supplied JSON animates the logo icon. Reduced-motion preferences show the static SVG. Print uses the dark SVG on white paper.
+Navy #010E3B, red #D8315B, blue #1955BD, paper #FBF7ED, DM Sans and Montserrat. Screen logos are white with a transparent background. The supplied JSON animates the logo icon. Reduced-motion preferences show the static SVG. Print uses the dark SVG on white paper.
 
 ## Pending, explicitly on hold
 
@@ -60,4 +58,4 @@ Do not assume either pending item is already active. Do not store passwords/API 
 
 ## Validation for the API/link update
 
-PHP syntax and JavaScript syntax checked. API behavior tested under PHP 8.3 with a SQLite test adapter for authentication, CSRF, creation/retry, PATCH, invalid dates/fields, key revocation, guest links, and dangerous URL rejection. Production MySQL concurrency and Cloudways runtime still need deployment smoke checks. No live event or production database was changed during development.
+PHP syntax and JavaScript syntax checked. API behavior tested under PHP 8.3 with a SQLite test adapter for authentication, CSRF, creation/retry, PATCH, invalid dates/fields, key revocation, guest links, and dangerous URL rejection. Verify deployed behavior separately. No live event or production database was changed during development.

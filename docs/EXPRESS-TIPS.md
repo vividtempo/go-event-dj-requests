@@ -41,7 +41,7 @@ Run the background reconciler once a minute, even when no guests are browsing:
 php /path/to/repository/private/reconcile_tips.php /path/to/actual/public_html
 ```
 
-The webroot argument is needed if Cloudways nests the repository. The script is CLI
+The webroot argument is needed for a nested repository. The script is CLI
 only, skips non-Express configurations, and never puts a credential in the command.
 Migration `005-tip-reconciliation.sql` is installed by setup or the CLI. Each run
 checks up to 100 tips from the selected mode, oldest checked first, within 180 days.

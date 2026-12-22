@@ -4,22 +4,7 @@
 
 ## Reference and tokens
 
-The visual reference is Go Event DJ's supplied **Services** and **Questions Worth Asking** website sections, rather than the old request-app component styling.
-
-| Property | Shared value |
-| --- | --- |
-| Navy / deep navy | `#010E3B` / `#000924` |
-| Primary red / supporting blue | `#D8315B` / `#1955BD` |
-| Text / muted text | `#FFFFFF` / `#8B95B4` |
-| Font | Self-hosted Montserrat, 400 and 700 faces |
-| Page heading | 28–44px, 1.1 line height, -0.8px tracking |
-| Body / card heading line height | 1.72 / 1.35 |
-| Card | Blue at 5.5% opacity, blue border at 18%, 12px radius |
-| Featured card | Red/blue translucent gradient, red border at 42% |
-| Card padding | 27px 25px; 23px 20px on phones |
-| Primary button | Red, 7px radius, minimum 50px height |
-
-The website requests 800-weight headings but loads only Montserrat 400 and 700. The app deliberately mirrors those available faces so headings resolve like the reference. Loading a different variable weight range changes the rendered look even if the CSS weight is identical. The included font is covered by `static/fonts/OFL.txt`.
+Run tools/render.mjs with DJ_SITE_ROOT pointing at the reviewed Go Event DJ directions checkout. The generated part of style.css inherits the Record palette, type, easing and border tokens. It uses the site's variable Montserrat and DM Sans files. The app kit supplies SleeveArt and RecordLabel. Edit shared controls after the App tokens marker. Edit astro/ for page structure, then regenerate and review all four HTML files.
 
 ## Shared components
 

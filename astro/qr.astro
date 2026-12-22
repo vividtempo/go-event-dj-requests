@@ -1,0 +1,11 @@
+---
+import Frame from "./Frame.astro"
+import Brand from "./Brand.astro"
+import RecordLabel from "@site/src/components/record/RecordLabel.astro"
+---
+<Frame page="qr" title="Song Requests QR Sign" scripts={["qr.js", "vendor/lottie_light.min.js", "brand.js"]}>
+<main class="shell qr-page">
+<div class="brand brand-lockup"><Brand /></div><span class="sa-record" aria-hidden="true"><RecordLabel /></span>
+<h1 class="big space-top">Got a song request?</h1><p class="muted">Scan the code to request a song or vote for guest favorites.</p><img id="qr-code" class="qr-code" src="/api/admin/qr.png" alt="QR code for the song request page"><p class="url" id="qr-link"></p><p class="small">Requests are subject to DJ discretion.</p><p class="hint no-print" id="config-warning"></p>
+<button class="btn primary no-print" id="print">Print this sign</button></main>
+</Frame>

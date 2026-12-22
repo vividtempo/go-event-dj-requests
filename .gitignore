@@ -18,3 +18,7 @@
 
 
 /private/tv-slides/
+
+/.local/
+/node_modules
+/dist/

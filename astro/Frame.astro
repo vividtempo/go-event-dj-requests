@@ -1,0 +1,21 @@
+---
+const {page, title, scripts} = Astro.props
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <meta name="theme-color"/>
+    <meta name="robots" content="noindex,nofollow"/>
+    <title>{title} | Go Event DJ</title>
+    <link rel="icon" type="image/png" sizes="96x96" href="/static/images/favicon-96x96.png"/>
+    <link rel="stylesheet" href="/static/style.css"/>
+    {page==="admin" && <>
+      <link rel="manifest" href="/static/dj.webmanifest"/>
+      <link rel="apple-touch-icon" href="/static/images/favicon-96x96.png"/>
+    </>}
+    {scripts.map(file=><script is:inline defer src={"/static/"+file}></script>)}
+  </head>
+  <body class:list={["vinyl",{"tv-display":page==="tv"}]}><slot /></body>
+</html>

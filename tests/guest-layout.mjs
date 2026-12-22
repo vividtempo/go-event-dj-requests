@@ -12,8 +12,8 @@ try {
     const song = {id: 1, title: 'W'.repeat(120), artist: 'Cameo', status: 'pending', votes: 2, my_vote: 0,
         artwork_url: 'https://is1-ssl.mzstatic.com/image/test/cover.jpg', store_url: 'https://music.apple.com/track'};
     const manualSong = {...song, id:2, title:'Manual entry', artwork_url:'', store_url:''};
-    const event = {id:1, name:'Reception', is_active:true, requests_open:true};
-    for (const width of [320, 390, 768]) {
+    const event = {id:1, name:'Reception', song_limit:6, window_minutes:10, is_active:true, requests_open:true};
+    for (const width of [320, 390, 768, 1440]) {
         const accepted = {...manualSong, id:3, title:'Accepted song', status:'accepted', votes:0};
         const played = {...manualSong, id:4, title:'Played song', status:'played'};
         let requests = [song, manualSong, accepted, played];
@@ -52,6 +52,8 @@ try {
         });
         await page.goto('http://fixture.test/requests');
         await page.locator('#entry').waitFor();
+        await page.evaluate(() => document.fonts.ready);
+        if(process.env.SHOTS)await page.screenshot({path:'.local/guest-'+width+'.png'});
         assert.equal(await page.locator('#event-name').textContent(), event.name);
         assert.ok(await page.getByRole('heading', {name:'Request a Song'}).isVisible());
         const search = page.getByRole('searchbox', {name:'Search by Song or Artist'});
@@ -153,6 +155,7 @@ try {
         assert.equal(await card.locator('.note').textContent(), 'For the DJ');
         assert.equal(await page.locator('.queue-card').last().locator('.music-tile').count(), 1);
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth === document.documentElement.clientWidth));
+        if(process.env.SHOTS)await page.screenshot({path:'.local/dj-'+width+'.png'});
         const filter = page.getByLabel('Find in this queue');
         await filter.fill('Sam');
         assert.equal(await page.locator('.queue-card').count(), 1);

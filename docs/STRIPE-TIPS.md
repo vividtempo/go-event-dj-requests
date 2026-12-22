@@ -24,6 +24,6 @@ Only the authenticated DJ queue receives a `has_tip` flag and displays a small �
 
 ## Deployment and verification
 
-Use the existing Cloudways Git deployment for Go Event DJ Requests, not the separate planner app. Preserve the public_html/private layout and existing private config. The owner authorized deployment to the actual request app for testing and subsequently requested live mode.
+The public request Worker uses the private request backend. Keep the existing Stripe configuration and signed callback on requests.goeventdj.com. A frontend release must leave the service binding, secrets and scheduled reconciliation unchanged.
 
-The owner’s screenshot shows a confirmed $20 sandbox tip and corresponding event analytics. Local checks cover webhook signatures and reconciliation, payment-mode isolation, the request indicator, analytics identity, and the corrected confirmation UI. No additional sandbox payments or live charges were created during the live-mode update. Actual live activation still requires the owner's live keys.
+Test tips in GoBizFlow Sandbox use a separate encrypted connection under Go Event DJ → Brand Settings → API & Connections. Verify the account and mode before testing. Do not change the live request dashboard to test the portal.

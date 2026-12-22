@@ -73,7 +73,7 @@ const stripeStatus=await req('/api/admin/stripe');
 assert.equal(stripeStatus.status,200);
 assert.equal(stripeStatus.data.enabled,false);
 assert.equal('secret_key' in stripeStatus.data,false);
-// Exercise the same PHP entry points Cloudways serves, including the authenticated QR sign.
+// Exercise the same PHP entry points the private request service runs, including the authenticated QR sign.
 php.mkdir('/app/static');
 php.mkdir('/app/static/vendor');
 const templates = new URL('../public_html/static/', import.meta.url);
