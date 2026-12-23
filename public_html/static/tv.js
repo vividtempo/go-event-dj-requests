@@ -14,6 +14,7 @@
         $('guest-count').textContent=board.guest_count+' guest'+(board.guest_count===1?'':'s');
         $('live-label').textContent=board.requests_open?'Requests open':'REQUESTS CLOSED';
         $('live-label').className='badge '+(board.requests_open?'open':'closed');
+        $('qr-invite').textContent=board.requests_open?'Join in':'Go Event DJ';
         $('qr-caption').textContent=board.requests_open?'Scan to request or vote':'Stay connected with Go Event DJ';
         $('qr-detail').textContent=board.requests_open?'Pick a favorite. Vote for the next one.':'Requests for this event are closed';
         if(qrURL!==board.request_url){qrURL=board.request_url;$('request-qr').src='https://api.qrserver.com/v1/create-qr-code/?size=400x400&margin=12&data='+encodeURIComponent(qrURL);}

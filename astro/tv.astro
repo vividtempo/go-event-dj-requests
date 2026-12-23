@@ -2,39 +2,52 @@
 import Brand from "./Brand.astro"
 import Rail from "./Rail.astro"
 import Frame from "./Frame.astro"
+import Arrow from "@site/src/components/record/Arrow.astro"
+const lists = [
+  {key:"pending", label:"Side A", title:"Pending"},
+  {key:"accepted", label:"Side B", title:"Accepted"}
+]
 ---
 <Frame page="tv" title="TV Display" scripts={["tv-playlist.js", "tv.js"]}>
-<main id="request-slide" hidden>
-  <div class="tv-masthead">
-    <Brand />
-    <span class="tv-brand-label">SONG REQUESTS</span>
-  </div>
-  <header class="tv-header">
-    <p class="eyebrow">Today’s requests</p>
-    <h1 id="event-title"></h1>
-    <div class="metrics"><span id="live-label" class="badge open">Requests open</span><span id="request-count">0 requests</span><span id="guest-count">0 guests</span></div>
-  </header>
-  <aside class="quotes qr-panel" aria-label="Join the song requests">
-    <div class="tv-qr-copy">
-<p class="eyebrow">JOIN IN</p>
-<h2 id="qr-caption">Scan to request or vote</h2><p id="qr-detail" class="muted">Pick a favorite. Vote for the next one.</p></div>
-    <img id="request-qr" class="qr-code" alt="Scan to open the guest song request page" width="400" height="400">
-    <p class="tv-qr-address">requests.goeventdj.com</p>
-  </aside>
-  <div class="columns">
-    <section class="tv-queue" aria-labelledby="pending-heading">
-      <Rail title="Pending" id="pending-heading"><span id="pending-count" class="badge pending">0</span></Rail>
-      <div id="pending-list" class="tv-song-list"></div>
-    </section>
-    <section class="tv-queue" aria-labelledby="accepted-heading">
-      <Rail title="Accepted" id="accepted-heading"><span id="accepted-count" class="badge accepted">0</span></Rail>
-      <div id="accepted-list" class="tv-song-list"></div>
-    </section>
-  </div>
-  <footer class="tv-footer"><span>Music requests are subject to DJ discretion.</span><span id="page-status"></span></footer>
-</main>
-<div id="image-slide" hidden></div>
-<div id="display-message" role="status">Connecting to your event…</div>
-<span id="connection-status" class="badge closed" role="status" hidden></span>
-<button id="fullscreen" class="btn ghost" type="button">Full screen</button>
+  <main id="request-slide" hidden>
+    <header class="tv-header">
+      <Brand />
+      <div class="tv-title">
+        <p class="eyebrow">Today’s requests</p>
+        <h1 class="display punctuated" id="event-title"></h1>
+        <div class="metrics">
+          <span id="live-label" class="badge open">Requests open</span>
+          <span id="request-count">0 requests</span>
+          <span id="guest-count">0 guests</span>
+        </div>
+      </div>
+    </header>
+    <div class="studio columns">
+      {lists.map(({key, title, label}) =>
+        <section class="tv-queue" aria-labelledby={key+"-heading"}>
+          <Rail title={title} id={key+"-heading"} label={label}>
+            <span id={key+"-count"} class="total">0</span>
+          </Rail>
+          <div id={key+"-list"} class="tv-song-list"></div>
+        </section>
+      )}
+    </div>
+    <aside class="qr-panel" aria-label="Join the song requests">
+      <div class="tv-qr-copy">
+        <div class="eyebrow"><span id="qr-invite">Join in</span> <Arrow angle={90} size={20}/></div>
+        <h2 class="display punctuated" id="qr-caption">Scan to request or vote</h2>
+        <p id="qr-detail">Pick a favorite. Vote for the next one.</p>
+      </div>
+      <img id="request-qr" class="qr-code" alt="Scan to open the guest song request page" width="400" height="400"/>
+      <p class="tv-qr-address">requests.goeventdj.com</p>
+    </aside>
+    <footer class="tv-footer">
+      <span>Music requests are subject to DJ discretion.</span>
+      <span id="page-status"></span>
+    </footer>
+  </main>
+  <div id="image-slide" hidden></div>
+  <div id="display-message" role="status">Connecting to your event…</div>
+  <span id="connection-status" class="badge closed" role="status" hidden></span>
+  <button id="fullscreen" class="action" type="button">Full screen</button>
 </Frame>

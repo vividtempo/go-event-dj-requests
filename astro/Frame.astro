@@ -16,7 +16,7 @@ const {page, title, scripts} = Astro.props
       <link rel="manifest" href="/static/dj.webmanifest"/>
       <link rel="apple-touch-icon" href="/static/images/favicon-96x96.png"/>
     </>}
-    {(page==="guest"||page==="admin") && <script is:inline defer src="/static/sleeve.js"></script>}
+    {page==="admin" && <script is:inline defer src="/static/sleeve.js"></script>}
     {scripts.map(file=><script is:inline defer src={"/static/"+file}></script>)}
   </head>
   <body class:list={["vinyl",{"tv-display":page==="tv"}]}>

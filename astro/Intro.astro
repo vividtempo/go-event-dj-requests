@@ -2,7 +2,7 @@
 import Sleeve from "@site/src/components/record/Sleeve.astro"
 const {admin=false}=Astro.props
 ---
-<Sleeve />
+{admin && <Sleeve />}
 <div class="liner">
   {admin ? <p class="eyebrow">DJ Control Center</p> : <p class="eyebrow hidden" id="event-name"></p>}
   <h1 class="punctuated" id={admin ? undefined : "entry-heading"}>{admin?"Admin sign in":"Request a Song"}</h1>

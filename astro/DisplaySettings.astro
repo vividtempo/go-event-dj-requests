@@ -1,0 +1,42 @@
+---
+import Arrow from "@site/src/components/record/Arrow.astro"
+---
+<dialog id="tv-settings" class="studio record-dialog" aria-labelledby="tv-settings-title">
+  <header class="studio-title">
+    <div class="row">
+      <p class="eyebrow" id="tv-event-name"></p>
+      <button id="tv-close" class="line" type="button">Done</button>
+    </div>
+    <h2 class="display punctuated" id="tv-settings-title">TV Display</h2>
+  </header>
+  <div class="record-actions">
+    <a id="tv-open" class="action" target="_blank" rel="noopener">Open TV Display <Arrow angle={-45} size={18}/></a>
+    <button id="tv-copy" class="line" type="button">Copy display link</button>
+  </div>
+  <p class="small">Open the link on your display computer and choose Full screen. Changes appear automatically.</p>
+  <p id="tv-settings-message" role="status" class="small"></p>
+  <form id="tv-form" class="stack">
+    <h3 class="eyebrow">A1 / Display settings</h3>
+    <div class="field">
+      <label for="tv-title">Custom display name</label>
+      <input id="tv-title" maxlength="120" placeholder="Use event name" aria-describedby="tv-title-hint"/>
+      <span class="small" id="tv-title-hint">Leave blank to follow the event name from the portal.</span>
+    </div>
+    <label class="tv-toggle"><input id="tv-show" type="checkbox" checked/> Show song requests</label>
+    <div class="field">
+      <label for="tv-seconds">Seconds per slide</label>
+      <input id="tv-seconds" type="number" min="5" max="300" value="15" required aria-describedby="tv-time-hint"/>
+      <span class="small" id="tv-time-hint">Choose 5 to 300 seconds. Requests stay visible when there are no image slides.</span>
+    </div>
+    <button class="action" id="tv-save">Save display settings <Arrow angle={-45} size={18}/></button>
+  </form>
+  <section aria-labelledby="slides-title">
+    <h3 id="slides-title" class="eyebrow">A2 / Image slides</h3>
+    <p class="small">Use JPEG or PNG images up to 8 MB each. Add up to 30 slides. Landscape images at 1920 × 1080 fit best.</p>
+    <label class="line file-action">
+      Add images <Arrow angle={-45} size={18}/>
+      <input id="tv-upload" type="file" accept="image/jpeg,image/png" multiple/>
+    </label>
+    <div id="tv-slide-list" class="stack"></div>
+  </section>
+</dialog>

@@ -2,7 +2,7 @@
 
 In **Events → TV Display** (or **Live Queue → TV Display**), open or copy the event's display link. Open that URL on the display computer, move its browser to the HDMI-connected TV, and select **Full screen**. The computer needs internet; the TV does not need Wi-Fi. Multiple browser screens may use the same link; each rotates independently.
 
-The request slide uses Option B: TODAY’S REQUESTS, the event title, live status and counts, Pending / Accepted lists, a white QR panel, and the Go Event DJ logo at bottom right. The display has no voting or moderation controls. Guests use the QR to vote or request on their phones.
+The blue Record header shows the logo, event title, request status and counts. The cream song lists show Pending on Side A and Accepted on Side B. The navy panel holds the QR code and guest address. The display has no voting or moderation controls. Guests use the QR to vote or request on their phones.
 
 - A blank custom display name follows the event's effective portal name; a custom title stays independent of portal sync.
 - The request total counts all submitted song records for this event. The guest count counts distinct anonymous browser identities recorded as request submitters, not currently connected visitors. Older requests without recorded identities cannot contribute to the guest count. Different browsers count separately; duplicate-song votes do not create another submitter record.

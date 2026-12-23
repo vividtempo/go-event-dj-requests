@@ -15,54 +15,67 @@
   <body class="vinyl tv-display">
 
 
-<main id="request-slide" hidden>
-  <div class="tv-masthead">
-    <span class="logo" role="img" aria-label="Go Event DJ"><span class="brand-mark" aria-hidden="true">
+  <main id="request-slide" hidden>
+    <header class="tv-header">
+      <span class="logo" role="img" aria-label="Go Event DJ"><span class="brand-mark" aria-hidden="true">
   <img src="/static/images/go-event-dj-logo.svg" width="126" height="45" alt="">
   <span class="spinning-mark"></span>
 </span></span>
-    <span class="tv-brand-label">SONG REQUESTS</span>
-  </div>
-  <header class="tv-header">
-    <p class="eyebrow">Today’s requests</p>
-    <h1 id="event-title"></h1>
-    <div class="metrics"><span id="live-label" class="badge open">Requests open</span><span id="request-count">0 requests</span><span id="guest-count">0 guests</span></div>
-  </header>
-  <aside class="quotes qr-panel" aria-label="Join the song requests">
-    <div class="tv-qr-copy">
-<p class="eyebrow">JOIN IN</p>
-<h2 id="qr-caption">Scan to request or vote</h2><p id="qr-detail" class="muted">Pick a favorite. Vote for the next one.</p></div>
-    <img id="request-qr" class="qr-code" alt="Scan to open the guest song request page" width="400" height="400">
-    <p class="tv-qr-address">requests.goeventdj.com</p>
-  </aside>
-  <div class="columns">
-    <section class="tv-queue" aria-labelledby="pending-heading">
-      <div class="rail">
+      <div class="tv-title">
+        <p class="eyebrow">Today’s requests</p>
+        <h1 class="display punctuated" id="event-title"></h1>
+        <div class="metrics">
+          <span id="live-label" class="badge open">Requests open</span>
+          <span id="request-count">0 requests</span>
+          <span id="guest-count">0 guests</span>
+        </div>
+      </div>
+    </header>
+    <div class="studio columns">
+      <section class="tv-queue" aria-labelledby="pending-heading">
+          <div class="rail">
   <div>
-
+    <p class="eyebrow">Side A</p>
     <h2 id="pending-heading">Pending</h2>
   </div>
-  <span id="pending-count" class="badge pending">0</span>
-</div>
-      <div id="pending-list" class="tv-song-list"></div>
-    </section>
-    <section class="tv-queue" aria-labelledby="accepted-heading">
-      <div class="rail">
-  <div>
 
+            <span id="pending-count" class="total">0</span>
+
+</div>
+          <div id="pending-list" class="tv-song-list"></div>
+        </section><section class="tv-queue" aria-labelledby="accepted-heading">
+          <div class="rail">
+  <div>
+    <p class="eyebrow">Side B</p>
     <h2 id="accepted-heading">Accepted</h2>
   </div>
-  <span id="accepted-count" class="badge accepted">0</span>
+
+            <span id="accepted-count" class="total">0</span>
+
 </div>
-      <div id="accepted-list" class="tv-song-list"></div>
-    </section>
-  </div>
-  <footer class="tv-footer"><span>Music requests are subject to DJ discretion.</span><span id="page-status"></span></footer>
-</main>
-<div id="image-slide" hidden></div>
-<div id="display-message" role="status">Connecting to your event…</div>
-<span id="connection-status" class="badge closed" role="status" hidden></span>
-<button id="fullscreen" class="btn ghost" type="button">Full screen</button>
+          <div id="accepted-list" class="tv-song-list"></div>
+        </section>
+    </div>
+    <aside class="qr-panel" aria-label="Join the song requests">
+      <div class="tv-qr-copy">
+        <div class="eyebrow"><span id="qr-invite">Join in</span> <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" class="arrow-down">
+  <path d="M2 12h19m-8-8 8 8-8 8"></path>
+</svg></div>
+        <h2 class="display punctuated" id="qr-caption">Scan to request or vote</h2>
+        <p id="qr-detail">Pick a favorite. Vote for the next one.</p>
+      </div>
+      <img id="request-qr" class="qr-code" alt="Scan to open the guest song request page" width="400" height="400">
+      <p class="tv-qr-address">requests.goeventdj.com</p>
+    </aside>
+    <footer class="tv-footer">
+      <span>Music requests are subject to DJ discretion.</span>
+      <span id="page-status"></span>
+    </footer>
+  </main>
+  <div id="image-slide" hidden></div>
+  <div id="display-message" role="status">Connecting to your event…</div>
+  <span id="connection-status" class="badge closed" role="status" hidden></span>
+  <button id="fullscreen" class="action" type="button">Full screen</button>
 
 
   </body>

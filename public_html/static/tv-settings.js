@@ -16,11 +16,12 @@
             const row=el('article','tv-slide-row');
             const image=el('img'); image.src=slide.url; image.alt='';
             const details=el('div','stack'); details.append(el('strong','',slide.label));
-            const actions=el('div','actions');
-            const up=btn('Move up',()=>change({action:'up',slide_id:slide.id}),'small ghost'); up.disabled=index===0;
-            const down=btn('Move down',()=>change({action:'down',slide_id:slide.id}),'small ghost'); down.disabled=index===settings.slides.length-1;
-            actions.append(btn(slide.visible?'Hide':'Show',()=>change({action:'visibility',slide_id:slide.id,visible:!slide.visible}),'small ghost'),up,down,
-                btn('Remove',()=>{if(confirm('Remove “'+slide.label+'” from this event’s display?'))change({action:'delete',slide_id:slide.id});},'small ghost'));
+            const actions=el('div','record-actions');
+            const command=(label, handler)=>recordButton(label, handler, 'line secondary');
+            const up=command('Move up',()=>change({action:'up',slide_id:slide.id})); up.disabled=index===0;
+            const down=command('Move down',()=>change({action:'down',slide_id:slide.id})); down.disabled=index===settings.slides.length-1;
+            actions.append(command(slide.visible?'Hide':'Show',()=>change({action:'visibility',slide_id:slide.id,visible:!slide.visible})),up,down,
+                command('Remove',()=>{if(confirm('Remove “'+slide.label+'” from this event’s display?'))change({action:'delete',slide_id:slide.id});}));
             details.append(actions); row.append(image,details); list.append(row);
         }
     }

@@ -37,11 +37,14 @@ data.show_requests=true;data.requests_open=false;await poll();assert.match(doc.g
 // Admin dialog: edits survive background queue updates and failed writes are visible.
 const admin=new JSDOM(read('admin.html'),{url:'https://requests.example.test/admin',runScripts:'outside-only'}),a=admin.window;
 a.HTMLDialogElement.prototype.showModal=function(){this.open=true;};a.HTMLDialogElement.prototype.close=function(){this.open=false;};
-a.eval(read('tracks.js'));a.eval(`window.$=id=>document.getElementById(id);window.csrf='test';function btn(text,action,variant){const n=el('button',variant,text);n.type='button';n.onclick=action;return n;} `);
-let saved=null;const settings={title:'',event_name:'Portal Name',show_requests:true,interval_seconds:15,revision:1,url:'https://requests.example.test/tv/test',slides:[]};
+a.eval(read('tracks.js'));a.eval(`window.$=id=>document.getElementById(id);window.csrf='test';function recordButton(text,action,variant){const n=el('button',variant,text);n.type='button';n.onclick=action;return n;} `);
+let saved=null;const settings={title:'',event_name:'Portal Name',show_requests:true,interval_seconds:15,revision:1,url:'https://requests.example.test/tv/test',slides:[{id:1,label:"Welcome",url:"/welcome.png",visible:false}]};
 a.api=async(url,method,body)=>{if(method==='POST'){saved=body;return {...settings,...body,revision:2};}return settings;};
 a.eval(read('tv-settings.js'));await a.openTVSettings({id:1,name:'Portal Name'});
 assert.equal(a.document.getElementById('tv-title').placeholder,'Portal Name');assert.equal(a.document.getElementById('tv-open').href,settings.url);
+const controls=[...a.document.querySelectorAll('#tv-slide-list button')];
+assert.deepEqual(controls.map(b=>b.textContent),['Show','Move up','Move down','Remove']);
+assert.ok(controls[1].disabled&&controls[2].disabled);
 a.document.getElementById('tv-title').value='Custom event';a.document.getElementById('tv-show').checked=false;a.document.getElementById('tv-seconds').value='10';
 a.document.getElementById('tv-form').dispatchEvent(new a.Event('submit',{cancelable:true}));await flush();assert.equal(saved.title,'Custom event');assert.equal(saved.show_requests,false);assert.equal(saved.interval_seconds,10);assert.equal(saved.revision,1);assert.match(a.document.getElementById('tv-slide-list').textContent,/Nothing is selected/);
 console.log('PASS: TV DOM, safe text, pagination, live slide changes, offline continuity, image-only mode, empty state, request closure, admin custom title and controls.');

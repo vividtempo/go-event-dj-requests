@@ -308,25 +308,50 @@
 <button class="btn small ghost" type="button" id="edit-reset" hidden>Restore Planner Details</button></div>
   </form>
 </dialog>
-<dialog id="tv-settings" class="panel event-editor" aria-labelledby="tv-settings-title">
-<h2 id="tv-settings-title">TV Display</h2><p id="tv-event-name" class="muted small"></p>
-<div class="actions space-top"><a id="tv-open" class="btn" target="_blank" rel="noopener">Open TV Display</a>
-<button id="tv-copy" class="btn ghost" type="button">Copy display link</button></div>
-<p class="muted small">Open this link on your display computer, move the window to the TV, and use full screen. Changes appear automatically.</p>
-<form id="tv-form" class="stack">
-<div class="field">
-<label for="tv-title">Custom display name</label><input id="tv-title" maxlength="120" placeholder="Use event name"><span class="muted small">Leave blank to follow the event name from the portal.</span></div>
-<label class="tv-toggle"><input id="tv-show" type="checkbox" checked> Show song requests</label>
-<div class="field">
-<label for="tv-seconds">Seconds per slide</label><input id="tv-seconds" type="number" min="5" max="300" value="15" required><span class="muted small">Try 10 or 15 seconds. Requests stay visible when there are no image slides.</span></div>
-<button class="btn primary" id="tv-save">Save display settings</button>
-</form>
-<hr><h3>Image slides</h3><p class="muted small">JPEG or PNG · up to 8 MB each · 30 slides per event. Recommended: 1920 × 1080 landscape. Images fit without cropping.</p>
-<label for="tv-upload" class="btn ghost">Add images</label><input id="tv-upload" type="file" accept="image/jpeg,image/png" multiple>
-<p id="tv-settings-message" role="status" class="small"></p>
-<div id="tv-slide-list" class="stack"></div>
-<div class="actions space-top">
-<button id="tv-close" class="btn ghost" type="button">Done</button></div>
+<dialog id="tv-settings" class="studio record-dialog" aria-labelledby="tv-settings-title">
+  <header class="studio-title">
+    <div class="row">
+      <p class="eyebrow" id="tv-event-name"></p>
+      <button id="tv-close" class="line" type="button">Done</button>
+    </div>
+    <h2 class="display punctuated" id="tv-settings-title">TV Display</h2>
+  </header>
+  <div class="record-actions">
+    <a id="tv-open" class="action" target="_blank" rel="noopener">Open TV Display <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" class="arrow-out">
+  <path d="M2 12h19m-8-8 8 8-8 8"></path>
+</svg></a>
+    <button id="tv-copy" class="line" type="button">Copy display link</button>
+  </div>
+  <p class="small">Open the link on your display computer and choose Full screen. Changes appear automatically.</p>
+  <p id="tv-settings-message" role="status" class="small"></p>
+  <form id="tv-form" class="stack">
+    <h3 class="eyebrow">A1 / Display settings</h3>
+    <div class="field">
+      <label for="tv-title">Custom display name</label>
+      <input id="tv-title" maxlength="120" placeholder="Use event name" aria-describedby="tv-title-hint">
+      <span class="small" id="tv-title-hint">Leave blank to follow the event name from the portal.</span>
+    </div>
+    <label class="tv-toggle"><input id="tv-show" type="checkbox" checked> Show song requests</label>
+    <div class="field">
+      <label for="tv-seconds">Seconds per slide</label>
+      <input id="tv-seconds" type="number" min="5" max="300" value="15" required aria-describedby="tv-time-hint">
+      <span class="small" id="tv-time-hint">Choose 5 to 300 seconds. Requests stay visible when there are no image slides.</span>
+    </div>
+    <button class="action" id="tv-save">Save display settings <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" class="arrow-out">
+  <path d="M2 12h19m-8-8 8 8-8 8"></path>
+</svg></button>
+  </form>
+  <section aria-labelledby="slides-title">
+    <h3 id="slides-title" class="eyebrow">A2 / Image slides</h3>
+    <p class="small">Use JPEG or PNG images up to 8 MB each. Add up to 30 slides. Landscape images at 1920 × 1080 fit best.</p>
+    <label class="line file-action">
+      Add images <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" class="arrow-out">
+  <path d="M2 12h19m-8-8 8 8-8 8"></path>
+</svg>
+      <input id="tv-upload" type="file" accept="image/jpeg,image/png" multiple>
+    </label>
+    <div id="tv-slide-list" class="stack"></div>
+  </section>
 </dialog>
 
     <footer class="end">
