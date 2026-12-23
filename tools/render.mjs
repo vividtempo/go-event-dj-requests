@@ -3,6 +3,7 @@
 import {readFileSync as read,writeFileSync as write,mkdirSync} from "node:fs";
 import {resolve} from "node:path";
 import assert from "node:assert/strict";
+import postcss from "postcss";
 import {transform} from "@astrojs/compiler-rs";
 import {experimental_AstroContainer as AstroContainer} from "astro/container";
 import {build,transformSync} from "esbuild";
@@ -27,8 +28,25 @@ const fonts=[base,record].map(css=>css.match(/@font-face\s*{[^}]+}/)[0]
 for(const face of ["montserrat","dm-sans"])
   assert(read(root+"fonts/"+(face==="montserrat"?"montserrat-latin":face+"-latin-wght-normal")+".woff2")
     .equals(read(resolve(site,"src/fonts/"+face+"-latin-wght-normal.woff2"))));
+// Astro styles are normally scoped by the site build. Restore that boundary
+// when composing the corresponding slotted sections in the standalone app.
+function sectionRules(name,scope) {
+  const css=postcss.parse(style(component(name)));
+  css.walkRules(rule=>{
+    rule.selectors=rule.selectors.map(selector=>{
+      if(selector.startsWith(scope))return selector;
+      // The FAQ plus animation belongs to the summary icon only.
+      if(selector==="details[open] span")selector="details[open] summary > span";
+      return scope+" "+selector;
+    });
+    if(name==="Services"&&rule.selector===".studio summary"){
+      rule.selector+=", .studio .service-command";
+    }
+  });
+  return css.toString();
+}
 const siteCSS=[base.slice(base.indexOf("* {")),record.slice(record.indexOf(".vinyl .mast {")),
-  style(logo),style(sleeve)].join("\n").replace(/\.vinyl\s*{\s*--space:[^}]+}/g,"");
+  style(logo),style(sleeve),sectionRules("Services",".studio"),sectionRules("Questions",".answers")].join("\n").replace(/\.vinyl\s*{\s*--space:[^}]+}/g,"");
 // Keep every imported color in the same token block, including record grooves.
 const colors=new Map();
 const template=siteCSS.replace(/#[a-f\d]{3,8}\b|\brgba?\([^)]+\)/ig,value=>{

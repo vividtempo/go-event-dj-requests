@@ -10,7 +10,7 @@ Edit the Astro components in astro/. Mast and Rail provide the app's shared navi
 
 ## Shared components
 
-Cards (`.panel`, `.request`, `.queue-card`, `.tip-ranking`, `.tip-metric`) share one surface rule. Buttons, inputs, badges, labels, song typography, focus states, and dialog backdrops are global. Appearance changes belong in these rules or the initial `:root` token block.
+Queue.astro uses RecordSection.astro to adapt the site's Services and Questions sections. The renderer scopes the original component rules with PostCSS. The cream section holds the song list, search, tabs and numbered controls. The navy section holds the event totals and ranking disclosures. Use the Record action for the primary song command and line actions for secondary commands. Keep the command and track templates in Astro so JavaScript can populate them with text and bind event handlers. Buttons, inputs, badges, labels, song typography, focus states, and dialog backdrops are global. Appearance changes belong in these rules or the initial `:root` token block.
 
 Feature sections compose those components. TV rules change columns, spacing, and type scale for viewing distance, while keeping the same surfaces and font treatments. TV pages show five songs per group, or two below 700px; longer lists rotate at the configured interval. Guest names and dedications remain DJ-only.
 

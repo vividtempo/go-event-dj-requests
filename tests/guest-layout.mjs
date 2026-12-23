@@ -37,7 +37,7 @@ try {
             if (path.startsWith('/api/admin/')) {
                 const responses = {
                     '/api/admin/stripe': {enabled:false}, '/api/admin/push/config': {enabled:false},
-                    '/api/admin/events/1/tip-analytics': {}, '/api/admin/events/1/tv': {slides:[]},
+                    '/api/admin/events/1/tip-analytics': {sandbox:true, summary:{requests:2, attendees:1, tipped_requests:0, total_tips:0}, requesters:[{guest_name:'Sam', requests:2}], guests:[]}, '/api/admin/events/1/tv': {slides:[]},
                     '/api/admin/me': {csrf:'fixture'},
                     '/api/admin/events': {events:[event]},
                     '/api/admin/events/1/requests': {requests:[{...song, status:'accepted', requester_name:'Sam', guest_number:1, request_number:1, request_total:2, note:'For the DJ', created_at:1700000000}, {...manualSong, guest_number:1, request_number:2, request_total:2}], active_guests:1},
@@ -156,8 +156,17 @@ try {
         assert.equal(await card.locator('.store-badge').getAttribute('href'), song.store_url);
         assert.equal(await card.locator('.store-badge img').evaluate(e => e.offsetHeight), 16);
         assert.ok(await card.getByRole('heading', {name:song.title}).isVisible());
-        assert.match(await card.locator('.request-by').textContent(), /Accepted · Requested by Sam #1 · Request 1 of 2/);
-        assert.match(await page.locator('.queue-card').last().textContent(), /Pending · Requested by Anonymous #1 · Request 2 of 2/);
+        for(const [i,state,name] of [[0,'Accepted','Sam'],[1,'Pending','Anonymous']]) {
+            const item=page.locator('.queue-card').nth(i);
+            assert.equal(await item.locator('[data-position]').textContent(),'0'+(i+1)+' / '+state);
+            assert.ok((await item.locator('.request-by').textContent()).startsWith('Requested by '+name+' #1'));
+            assert.ok((await item.locator('.request-by .small').textContent()).startsWith('Request '+(i+1)+' of 2'));
+        }
+        assert.equal(await page.locator('.studio .service-command').count(),3);
+        assert.equal(await page.locator('.studio .queue-card .btn:not(.icon-button)').count(),0);
+        await page.locator('.answers .tip-metric').first().waitFor();
+        await page.getByText('Top tippers',{exact:true}).press('Enter');
+        assert.ok(await page.getByText('No confirmed tips yet.').isVisible());
         assert.equal(await page.getByRole('button', {name:'In the Queue (2)', exact:true}).getAttribute('aria-pressed'), 'true');
         assert.equal(await card.getByRole('button', {name:'Accept', exact:true}).count(), 0);
         assert.ok(await card.getByRole('button', {name:'Mark Played', exact:true}).isVisible());
@@ -172,6 +181,23 @@ try {
         assert.equal(await page.locator('.queue-card').count(), 0);
         await filter.press('Escape');
         assert.equal(await page.locator('.queue-card').count(), 2);
+        await page.locator('[data-status="played"]').press('Enter');
+        assert.ok(await page.getByText('No played requests.').isVisible());
+        await page.locator('[data-status="declined"]').press('Space');
+        assert.ok(await page.getByText('No declined requests.').isVisible());
+        await page.locator('[data-status="queue"]').press('Enter');
+        assert.equal(await page.locator('.queue-card').count(), 2);
+        const changes = [];
+        await page.route('**/api/admin/requests/*/status', route=>{
+            changes.push([new URL(route.request().url()).pathname,route.request().postDataJSON().status]);
+            return route.fulfill({json:{ok:true}});
+        });
+        for(const [i, label] of [[1,'Accept'], [0,'Mark Played'], [1,'Decline']]){
+            const refreshed=page.waitForResponse(r=>r.url().endsWith('/api/admin/events/1/requests'));
+            await page.locator('.queue-card').nth(i).getByRole('button',{name:label,exact:true}).click();
+            await refreshed;
+        }
+        assert.deepEqual(changes, [['/api/admin/requests/2/status','accepted'],['/api/admin/requests/1/status','played'],['/api/admin/requests/2/status','declined']]);
         await page.close();
     }
     console.log('Guest form, voting, and shared track layouts passed on the guest and DJ pages.');

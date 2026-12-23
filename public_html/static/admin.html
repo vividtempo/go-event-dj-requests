@@ -122,25 +122,96 @@
   </div>
   <span id="queue-state" class="badge hidden"></span>
 </div>
-    <div id="queue-event-controls" class="actions queue-event-controls"></div>
+    <div id="queue-event-controls" class="record-actions queue-event-controls"></div>
     <dl class="queue-stats">
   <div><dt>Active guests</dt><dd id="active-guests">0</dd></div>
   <div><dt>Requests</dt><dd id="total-requests">0</dd></div>
   <div><dt>Played</dt><dd id="played-requests">0</dd></div>
 </dl></div>
-<div class="tracks queue-workspace">
-<div class="queue-tabs" id="status-tabs" role="group" aria-label="Queue Views">
-<button type="button" data-status="queue" aria-pressed="true">In the Queue</button>
-<button type="button" data-status="played" aria-pressed="false">Played</button>
-<button type="button" data-status="declined" aria-pressed="false">Declined</button></div>
-<div class="queue-search">
-<label for="find-request">Find in this queue</label><input id="find-request" type="text" autocomplete="off" placeholder="Song, artist or guest">
-<button type="button" class="btn ghost" data-clear-filter hidden>Clear</button><span class="small" role="status" data-filter-count></span></div>
-<div id="queue-list" class="request-list space-top" aria-live="polite"></div>
-    <div class="queue-footer">
-<div id="active-summary" class="session-summary"></div>
-<button class="btn small ghost" id="refresh">Refresh</button></div>
-  </div></section>
+<section class="studio" id="song-queue" aria-labelledby="song-queue-title">
+    <div class="studio-body">
+      <div class="studio-intro">
+        <div class="studio-title">
+          <div class="row wrap">
+            <p class="eyebrow">Guest requests</p>
+            <button class="line" id="refresh">Refresh <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" class="arrow-out">
+  <path d="M2 12h19m-8-8 8 8-8 8"></path>
+</svg></button>
+          </div>
+          <h2 class="display" id="song-queue-title">Song queue.</h2>
+        </div>
+
+    <div class="index-tabs" id="status-tabs" role="group" aria-label="Queue Views">
+      <button type="button" data-status="queue" aria-pressed="true">In the Queue</button>
+      <button type="button" data-status="played" aria-pressed="false">Played</button>
+      <button type="button" data-status="declined" aria-pressed="false">Declined</button>
+    </div>
+    <div class="index-search">
+      <label for="find-request">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"></circle><path d="m15 15 6 6"></path></svg>
+        <span class="sr-only">Find in this queue</span>
+      </label>
+      <input id="find-request" type="text" autocomplete="off" placeholder="Song, artist or guest">
+      <button type="button" class="line" data-clear-filter hidden>Clear</button>
+      <span class="small" role="status" data-filter-count></span>
+    </div>
+
+      </div>
+      <div class="service-list">
+
+
+  <div id="queue-list" class="request-list" aria-live="polite"></div>
+
+</div>
+    </div>
+    <div class="studio-body service-menu">
+    <h3 class="eyebrow">Event controls</h3>
+    <div id="active-summary" class="service-list"></div>
+  </div>
+  </section>
+
+<template id="record-arrow"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" class="arrow-out">
+  <path d="M2 12h19m-8-8 8 8-8 8"></path>
+</svg></template>
+<template id="record-command">
+  <button type="button" class="service-command">
+    <span class="eyebrow" aria-hidden="true"></span>
+    <span data-label></span>
+    <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" class="arrow-out">
+  <path d="M2 12h19m-8-8 8 8-8 8"></path>
+</svg>
+  </button>
+</template>
+<template id="record-track">
+  <article class="request-row queue-card">
+    <div class="track-heading">
+      <span class="eyebrow" data-position></span>
+      <div class="request-tools queue-tools"></div>
+    </div>
+    <div class="track-info"></div>
+    <div class="track-notes"></div>
+    <div class="record-actions"></div>
+  </article>
+</template>
+
+<section class="answers" id="tip-analytics" aria-labelledby="tip-analytics-title" hidden>
+    <div class="heading">
+      <p class="eyebrow">Event totals / <span data-mode></span></p>
+      <h2 class="display" id="tip-analytics-title">Event analytics.</h2>
+
+    </div>
+    <div class="folds">
+
+  <div class="tip-metrics"></div>
+  <details class="tip-ranking" open>
+      <summary>Top requesters<span aria-hidden="true"></span></summary>
+      <div data-ranking></div>
+    </details><details class="tip-ranking">
+      <summary>Top tippers<span aria-hidden="true"></span></summary>
+      <div data-ranking></div>
+    </details></div>
+  </section>
+  </section>
 </section>
 <section id="events-tab" class="hidden stack">
 <section class="panel">

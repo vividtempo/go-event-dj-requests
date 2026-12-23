@@ -5,6 +5,20 @@ async function api(url, method='GET', body=null){const headers={};if(body!==null
 function showLogin(){$('login-screen').className='record-store login';$('dashboard').className='hidden';csrf='';clearApiKey()}
 function showDashboard(){$('login-screen').className='hidden';$('dashboard').className='';djAlerts.setup();}
 function btn(text,action,variant='small'){const b=el('button','btn '+variant,text);b.type='button';b.addEventListener('click',action);return b}
+function recordButton(text,action,kind='line') {
+    const button=el('button',kind,text);
+    button.type='button';
+    if(kind==='action'||kind==='line')button.append($('record-arrow').content.cloneNode(true));
+    button.addEventListener('click',action);
+    return button;
+}
+function serviceCommand(number,label,action) {
+    const button=$('record-command').content.firstElementChild.cloneNode(true);
+    button.querySelector('.eyebrow').textContent='A'+number;
+    button.querySelector('[data-label]').textContent=label;
+    button.addEventListener('click',action);
+    return button;
+}
 function options(parent,items){parent.replaceChildren(...items)}
 function selectedTab(name){for(const b of document.querySelectorAll('[data-tab]'))b.classList.toggle('active',b.dataset.tab===name);for(const id of ['live','events','settings'])$(id+'-tab').className=id===name?'stack':'hidden'}
 async function refresh(){const data=await api('/api/admin/events');events=data.events;scheduleConflict=data.schedule_conflict;const active=events.find(e=>e.is_active);if(!selectedEvent||!events.some(e=>e.id===selectedEvent))selectedEvent=active?.id||(events[0]?.id??null);renderActive();renderEvents();if(selectedEvent)await loadQueue();else{$('queue-state').classList.add('hidden');songs=[];renderStats(0);renderQueue();$('queue-event-name').textContent='Select an event';$('queue-list').replaceChildren(el('div','empty','Create and activate an event to start.'))}$('qr-url').textContent=(await api('/api/admin/qr-link')).url;}
@@ -20,13 +34,13 @@ function renderActive() {
         return;
     }
     if (active.id !== selectedEvent) target.append(el('p', 'muted small', 'Live event · '+active.name));
-    const actions = el('div', 'actions');
-    actions.append(
-        btn(active.requests_open ? 'Close requests' : 'Open requests', () => eventAction(active.id, active.requests_open ? 'close' : 'open'), 'small ghost'),
-        btn(active.scheduled ? 'Pause & deselect' : 'Deactivate', () => eventAction(active.id, 'deactivate'), 'small ghost'),
-        btn('Print QR', () => window.open('/qr','_blank','noopener'), 'small ghost')
+    target.append(
+        serviceCommand(1, active.requests_open ? 'Close requests' : 'Open requests',
+            () => eventAction(active.id, active.requests_open ? 'close' : 'open')),
+        serviceCommand(2, active.scheduled ? 'Pause & deselect' : 'Deactivate',
+            () => eventAction(active.id, 'deactivate')),
+        serviceCommand(3, 'Print QR', () => window.open('/qr','_blank','noopener'))
     );
-    target.append(actions);
 }
 function renderEvents(){const list=$('event-list');list.replaceChildren();if(!events.length){list.append(el('div','empty','No events yet.'));return;}for(const e of events){const row=el('div','event-row');const head=el('div','row wrap');const name=el('div');name.append(el('div','event-name',e.name));name.append(el('div','muted small',[e.event_date,e.venue].filter(Boolean).join(' · ')||'No date or venue entered'));if(e.scheduled){const fmt=new Intl.DateTimeFormat(undefined,{dateStyle:'medium',timeStyle:'short',timeZone:e.timezone});name.append(el('div','muted small',e.opens_at>0?fmt.format(e.opens_at*1000)+' to '+fmt.format(e.closes_at*1000)+' ('+e.timezone+')':'Planner schedule disabled'));}
 head.append(name,el('span','badge '+(e.is_active?'open':e.archived?'archived':'closed'),e.is_active?'Active':e.archived?'Archived':e.paused?'Paused':e.scheduled?'Scheduled':'Inactive'));const actions=el('div','actions');name.append(el('div','muted small','Request event #'+e.id));actions.append(btn('View Queue',async()=>{selectedEvent=e.id;await loadQueue();selectedTab('live')},'small'));actions.append(btn('Edit Event',()=>openEventEditor(e),'small ghost'));actions.append(btn('TV Display',()=>openTVSettings(e),'small ghost'));if(e.scheduled&&e.paused&&!e.archived)actions.append(btn('Resume Schedule',()=>eventAction(e.id,'auto'),'small ghost'));if(!e.is_active&&!e.archived&&(!e.scheduled||e.in_window))actions.append(btn('Activate',()=>eventAction(e.id,'activate'),'small success'));if(e.archived)actions.append(btn('Restore',()=>eventAction(e.id,'restore'),'small ghost'));else if(!e.is_active)actions.append(btn('Archive',()=>eventAction(e.id,'archive'),'small ghost'));row.append(head,actions);list.append(row);}}
@@ -118,19 +132,21 @@ function renderQueue() {
         return;
     }
     if (!filtered.length) box.append(el('div', 'empty', statusFilter === 'queue' ? 'No songs in the queue.' : 'No '+statusFilter+' requests.'));
+    const positions = new Map(views[statusFilter].map((song,index)=>[song,index+1]));
     for (const [index, song] of filtered.entries()) {
-        const card = el('article', 'request-row queue-card');
+        const card = $('record-track').content.firstElementChild.cloneNode(true);
         const time = new Date(song.created_at*1000).toLocaleTimeString([], {hour:'numeric', minute:'2-digit'});
         const name = (song.requester_name || 'Anonymous') + (song.guest_number ? ' #'+song.guest_number : '');
-        const count = song.request_number ? ' · Request '+song.request_number+' of '+song.request_total : '';
-        const byline = el('div', 'request-by', 'Requested by '+name+count+' · '+time);
-        if (statusFilter === 'queue') {
-            const label = song.status === 'accepted' ? 'Accepted' : 'Pending';
-            byline.prepend(el('span', 'song-status '+song.status, label), ' · ');
-        }
-        const details = [byline];
-        if (song.note) details.push(el('p', 'note', song.note));
-        const identity = trackIdentity(song, {titleTag:'h3', details, index});
+        const count = song.request_number ? 'Request '+song.request_number+' of '+song.request_total : '';
+        const state = {pending:'Pending', accepted:'Accepted', declined:'Declined', played:'Played'}[song.status];
+        const position=positions.get(song);
+        card.querySelector('[data-position]').textContent=String(position).padStart(2,'0')+' / '+state;
+        const notes=card.querySelector('.track-notes');
+        const byline=el('div','request-by','Requested by '+name);
+        byline.append(el('div','small',(count ? count+' · ' : '')+time));
+        notes.append(byline);
+        if (song.note) notes.append(el('p','note',song.note));
+        const identity = trackIdentity(song, {titleTag:'h3', index});
         if(song.has_tip){
             const indicator=el('span','request-tip-indicator');indicator.title='Tip received';
             indicator.setAttribute('role','img');indicator.setAttribute('aria-label','Tip received');
@@ -139,22 +155,23 @@ function renderQueue() {
             svg.append(path);indicator.append(svg);identity.querySelector('.song-title').append(indicator);
         }
 
-        const tools = el('div', 'request-tools queue-tools');
+        const tools = card.querySelector('.queue-tools');
         const votes = el('span', 'vote-score', song.votes);
         votes.setAttribute('aria-label', song.votes+' net votes');
         votes.prepend(interfaceIcon('arrow-up'));
         if (song.votes < 0) votes.classList.add('negative');
         tools.append(votes, copySongButton(song));
 
-        const actions = el('div', 'actions');
-        if (song.status === 'pending') actions.append(btn('Accept', () => setStatus(song.id, 'accepted')));
+        const actions = card.querySelector('.record-actions');
+        const change = (title, status, kind) => recordButton(title, () => setStatus(song.id, status), kind);
+        if (song.status === 'pending') actions.append(change('Accept','accepted','action'));
         if (song.status === 'pending' || song.status === 'accepted') {
-            actions.append(btn('Mark Played', () => setStatus(song.id, 'played')),
-                btn('Decline', () => setStatus(song.id, 'declined'), 'small decline'));
+            actions.append(change('Mark Played','played',song.status==='accepted'?'action':'line secondary'),
+                change('Decline','declined','line secondary'));
         } else {
-            actions.append(btn('Restore', () => setStatus(song.id, 'pending')));
+            actions.append(change('Restore','pending','action'));
         }
-        card.append(identity, tools, actions);
+        card.querySelector('.track-info').append(identity);
         box.append(card);
     }
 }

@@ -1,0 +1,59 @@
+---
+import RecordSection from "./RecordSection.astro"
+import Arrow from "@site/src/components/record/Arrow.astro"
+---
+<RecordSection id="song-queue" label="Guest requests" heading="Song queue.">
+  <button slot="action" class="line" id="refresh">Refresh <Arrow angle={-45} size={18}/></button>
+  <Fragment slot="intro">
+    <div class="index-tabs" id="status-tabs" role="group" aria-label="Queue Views">
+      <button type="button" data-status="queue" aria-pressed="true">In the Queue</button>
+      <button type="button" data-status="played" aria-pressed="false">Played</button>
+      <button type="button" data-status="declined" aria-pressed="false">Declined</button>
+    </div>
+    <div class="index-search">
+      <label for="find-request">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+        <span class="sr-only">Find in this queue</span>
+      </label>
+      <input id="find-request" type="text" autocomplete="off" placeholder="Song, artist or guest"/>
+      <button type="button" class="line" data-clear-filter hidden>Clear</button>
+      <span class="small" role="status" data-filter-count></span>
+    </div>
+  </Fragment>
+  <div id="queue-list" class="request-list" aria-live="polite"></div>
+  <div slot="after" class="studio-body service-menu">
+    <h3 class="eyebrow">Event controls</h3>
+    <div id="active-summary" class="service-list"></div>
+  </div>
+</RecordSection>
+
+<template id="record-arrow"><Arrow angle={-45} size={18}/></template>
+<template id="record-command">
+  <button type="button" class="service-command">
+    <span class="eyebrow" aria-hidden="true"></span>
+    <span data-label></span>
+    <Arrow angle={-45}/>
+  </button>
+</template>
+<template id="record-track">
+  <article class="request-row queue-card">
+    <div class="track-heading">
+      <span class="eyebrow" data-position></span>
+      <div class="request-tools queue-tools"></div>
+    </div>
+    <div class="track-info"></div>
+    <div class="track-notes"></div>
+    <div class="record-actions"></div>
+  </article>
+</template>
+
+<RecordSection variant="answers" id="tip-analytics" hidden label="Event totals /" heading="Event analytics.">
+  <span slot="label" data-mode></span>
+  <div class="tip-metrics"></div>
+  {["Top requesters", "Top tippers"].map((label, i) =>
+    <details class="tip-ranking" open={i===0}>
+      <summary>{label}<span aria-hidden="true"></span></summary>
+      <div data-ranking></div>
+    </details>
+  )}
+</RecordSection>

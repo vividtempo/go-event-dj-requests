@@ -2,6 +2,7 @@
 import Frame from "./Frame.astro"
 import Rail from "./Rail.astro"
 import Intro from "./Intro.astro"
+import Queue from "./Queue.astro"
 ---
 <Frame page="admin" title="DJ Dashboard" scripts={["icons.js", "tracks.js", "admin.js", "tip-analytics.js", "stripe-settings.js", "event-editor.js", "dj-notifications.js", "vendor/lottie_light.min.js", "brand.js", "tv-settings.js"]}>
 <main id="main" class="control-center">
@@ -25,25 +26,14 @@ import Intro from "./Intro.astro"
   <section class="queue-panel" aria-label="Request queue">
     <div class="console-info">
     <Rail label="Now managing" id="queue-event-name" title="Select an event"><span id="queue-state" class="badge hidden"></span></Rail>
-    <div id="queue-event-controls" class="actions queue-event-controls"></div>
+    <div id="queue-event-controls" class="record-actions queue-event-controls"></div>
     <dl class="queue-stats">
   <div><dt>Active guests</dt><dd id="active-guests">0</dd></div>
   <div><dt>Requests</dt><dd id="total-requests">0</dd></div>
   <div><dt>Played</dt><dd id="played-requests">0</dd></div>
 </dl></div>
-<div class="tracks queue-workspace">
-<div class="queue-tabs" id="status-tabs" role="group" aria-label="Queue Views">
-<button type="button" data-status="queue" aria-pressed="true">In the Queue</button>
-<button type="button" data-status="played" aria-pressed="false">Played</button>
-<button type="button" data-status="declined" aria-pressed="false">Declined</button></div>
-<div class="queue-search">
-<label for="find-request">Find in this queue</label><input id="find-request" type="text" autocomplete="off" placeholder="Song, artist or guest">
-<button type="button" class="btn ghost" data-clear-filter hidden>Clear</button><span class="small" role="status" data-filter-count></span></div>
-<div id="queue-list" class="request-list space-top" aria-live="polite"></div>
-    <div class="queue-footer">
-<div id="active-summary" class="session-summary"></div>
-<button class="btn small ghost" id="refresh">Refresh</button></div>
-  </div></section>
+<Queue />
+  </section>
 </section>
 <section id="events-tab" class="hidden stack">
 <section class="panel">

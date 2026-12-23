@@ -1,0 +1,33 @@
+---
+/** Slot-based versions of Record's Services and Questions sections.
+ * The renderer takes their scoped rules from the website checkout. */
+const {variant = "studio", heading, label, id, hidden = false} = Astro.props
+const title = id + "-title"
+---
+{variant === "studio" ? (
+  <section class="studio" id={id} aria-labelledby={title}>
+    <div class="studio-body">
+      <div class="studio-intro">
+        <div class="studio-title">
+          <div class="row wrap">
+            <p class="eyebrow">{label}</p>
+            <slot name="action" />
+          </div>
+          <h2 class="display" id={title}>{heading}</h2>
+        </div>
+        <slot name="intro" />
+      </div>
+      <div class="service-list"><slot /></div>
+    </div>
+    <slot name="after" />
+  </section>
+) : (
+  <section class="answers" id={id} aria-labelledby={title} hidden={hidden}>
+    <div class="heading">
+      <p class="eyebrow">{label} <slot name="label" /></p>
+      <h2 class="display" id={title}>{heading}</h2>
+      <slot name="intro" />
+    </div>
+    <div class="folds"><slot /></div>
+  </section>
+)}
