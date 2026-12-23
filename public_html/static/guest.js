@@ -60,14 +60,14 @@ function searchCatalog() {
             const {songs} = await api('/api/catalog?q='+encodeURIComponent(term), undefined, controller.signal);
             if (controller.signal.aborted) return;
             $('search-hint').textContent = songs.length ? '' : 'No matches. Try a different title or artist.';
-            for (const song of songs) {
+            for (const [index, song] of songs.entries()) {
                 const row = el('div', 'search-result');
                 const button = el('button', 'choose-song');
                 button.type = 'button';
                 button.setAttribute('aria-label', 'Choose '+song.title+' by '+song.artist);
                 button.append(interfaceIcon('plus'));
                 button.addEventListener('click', () => choose(song));
-                row.append(trackIdentity(song), button);
+                row.append(trackIdentity(song, {index}), button);
                 $('suggestions').append(row);
             }
         } catch {
@@ -121,9 +121,9 @@ function renderSongs() {
     if (!items.length) {
         list.append(el('p', 'empty', filter === 'played' ? 'No songs played yet.' : 'No songs in the queue yet.'));
     }
-    for (const song of items) {
+    for (const [index, song] of items.entries()) {
         const row = el('div','request-row request');
-        row.append(trackIdentity(song, {status:song.status}));
+        row.append(trackIdentity(song, {status:song.status, index}));
         const votes = el('div','request-tools vote-controls');
         for (const direction of [1,-1]) {
             if (direction === -1) votes.append(el('span','number',song.votes));

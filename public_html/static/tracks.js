@@ -10,7 +10,7 @@ function musicTile() {
     tile.append(interfaceIcon('music-note'));
     return tile;
 }
-function trackIdentity(song, {status, titleTag = 'span', details = []} = {}) {
+function trackIdentity(song, {status, titleTag = 'span', details = [], index = 0} = {}) {
     const identity = el('div', 'track-identity');
     const info = el('div', 'song');
     info.append(el(titleTag, 'song-title', song.title), el('span', 'song-artist', song.artist), ...details);
@@ -21,7 +21,8 @@ function trackIdentity(song, {status, titleTag = 'span', details = []} = {}) {
         && /^https:\/\/(music|itunes)\.apple\.com\//i.test(song.store_url)) {
         const cover = el('img', 'track-cover');
         cover.alt = '';
-        cover.loading = 'lazy';
+        // Load the first visible rows immediately, including after a queue refresh.
+        cover.loading = index < 5 ? 'eager' : 'lazy';
         cover.decoding = 'async';
         const link = el('a', 'store-badge');
         link.href = song.store_url;

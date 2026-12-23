@@ -101,6 +101,7 @@ try {
         assert.equal(await selected.locator('.track-cover').getAttribute('src'), song.artwork_url);
         assert.equal(await selected.locator('.track-cover').evaluate(e => e.offsetHeight), coverSize);
         assert.equal(await selected.locator('.store-badge').getAttribute('href'), song.store_url);
+        assert.equal(await queue.locator('.track-cover').getAttribute('loading'), 'eager');
         await queue.locator('.track-cover').scrollIntoViewIfNeeded();
         await page.waitForFunction(() => document.querySelector('#requests-list .track-cover')?.naturalWidth > 0);
         assert.equal(await queue.locator('.track-cover').evaluate(e => e.offsetWidth), coverSize);
@@ -148,6 +149,7 @@ try {
         await page.unroute(song.artwork_url, failedCover);
         await page.goto('http://fixture.test/admin');
         const card = page.locator('.queue-card').first();
+        assert.equal(await card.locator('.track-cover').getAttribute('loading'), 'eager');
         await card.locator('.track-cover').scrollIntoViewIfNeeded();
         await page.waitForFunction(() => document.querySelector('.queue-card .track-cover')?.naturalWidth > 0);
         assert.equal(await card.locator('.track-cover').evaluate(e => e.offsetWidth), coverSize);

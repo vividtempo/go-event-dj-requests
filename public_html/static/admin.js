@@ -118,7 +118,7 @@ function renderQueue() {
         return;
     }
     if (!filtered.length) box.append(el('div', 'empty', statusFilter === 'queue' ? 'No songs in the queue.' : 'No '+statusFilter+' requests.'));
-    for (const song of filtered) {
+    for (const [index, song] of filtered.entries()) {
         const card = el('article', 'request-row queue-card');
         const time = new Date(song.created_at*1000).toLocaleTimeString([], {hour:'numeric', minute:'2-digit'});
         const name = (song.requester_name || 'Anonymous') + (song.guest_number ? ' #'+song.guest_number : '');
@@ -130,7 +130,7 @@ function renderQueue() {
         }
         const details = [byline];
         if (song.note) details.push(el('p', 'note', song.note));
-        const identity = trackIdentity(song, {titleTag:'h3', details});
+        const identity = trackIdentity(song, {titleTag:'h3', details, index});
         if(song.has_tip){
             const indicator=el('span','request-tip-indicator');indicator.title='Tip received';
             indicator.setAttribute('role','img');indicator.setAttribute('aria-label','Tip received');
