@@ -122,14 +122,16 @@ function renderSongs() {
         list.append(el('p', 'empty', filter === 'played' ? 'No songs played yet.' : 'No songs in the queue yet.'));
     }
     for (const [index, song] of items.entries()) {
-        const row = el('div','request-row request');
-        row.append(trackIdentity(song, {status:song.status, index}));
-        const votes = el('div','request-tools vote-controls');
+        const row = $('record-track').content.firstElementChild.cloneNode(true);
+        row.querySelector('[data-position]').textContent = String(index+1).padStart(2,'0')+' / '+song.status;
+        row.querySelector('.track-info').append(trackIdentity(song, {titleTag:'h3', index}));
+        const votes = row.querySelector('.queue-tools');
+        votes.setAttribute('role','group');
         for (const direction of [1,-1]) {
-            if (direction === -1) votes.append(el('span','number',song.votes));
+            if (direction === -1) votes.append(el('span','vote-score',song.votes));
             if (board.state !== 'open' || song.status === 'played') continue;
-            const button = el('button','btn icon-button '+(direction === 1 ? 'vote-up' : 'vote-down'));
-            button.append(interfaceIcon(direction === 1 ? 'thumb-up' : 'thumb-down'));
+            const button = el('button','btn icon-button');
+            button.append($(direction === 1 ? 'vote-up' : 'vote-down').content.cloneNode(true));
             button.type = 'button';
             button.setAttribute('aria-label',(direction === 1 ? 'Upvote ' : 'Downvote ')+song.title);
             button.setAttribute('aria-pressed',String(song.my_vote === direction));
@@ -144,7 +146,6 @@ function renderSongs() {
             votes.append(button);
         }
         votes.setAttribute('aria-label',song.votes+' net votes');
-        row.append(votes);
         list.append(row);
     }
 }
@@ -176,17 +177,14 @@ function renderLinks() {
         if (!['https:','mailto:','tel:'].includes(url.protocol)) continue;
         const platform = platforms.find(([host]) => url.hostname === host || url.hostname.endsWith('.'+host));
         const icon = item.icon || (url.protocol === 'tel:' ? 'phone' : url.protocol === 'mailto:' ? 'email' : platform?.[1] || 'link');
-        const link = el('a', item.icon === 'booking' ? 'action' : item.icon ? 'line' : 'btn');
+        const link = el('a', item.icon === 'booking' ? 'action' : item.icon ? 'service-command' : 'btn');
         link.href = url.href;
         if (url.protocol === 'https:') { link.target = '_blank'; link.rel = 'noopener noreferrer'; }
-        link.append(interfaceIcon(icon));
-        if (item.icon === 'booking') {
-            link.append(document.createTextNode(item.label));
-            booking.append(link);
-        } else if (item.icon) {
-            link.append(document.createTextNode(item.label));
-            box.append(link);
+        if (item.icon) {
+            link.append(document.createTextNode(item.label), $('link-arrow').content.cloneNode(true));
+            (item.icon === 'booking' ? booking : box).append(link);
         } else {
+            link.append(interfaceIcon(icon));
             link.title = item.label;
             link.setAttribute('aria-label', item.label);
             // Keep user-defined labels visible when a generic icon cannot identify the destination.

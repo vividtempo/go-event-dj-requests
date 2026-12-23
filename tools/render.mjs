@@ -36,11 +36,12 @@ function sectionRules(name,scope) {
     rule.selectors=rule.selectors.map(selector=>{
       if(selector.startsWith(scope))return selector;
       // The FAQ plus animation belongs to the summary icon only.
+      if(selector===".heading a")selector=".heading a:not(.action)";
       if(selector==="details[open] span")selector="details[open] summary > span";
       return scope+" "+selector;
     });
     if(name==="Services"&&rule.selector===".studio summary"){
-      rule.selector+=", .studio .service-command";
+      rule.selector+=", .service-list .service-command, .service-list > .btn";
     }
   });
   return css.toString();
@@ -66,7 +67,7 @@ function prepare(path){
   if(!path.startsWith(site+"/"))return text;
   text=text.replace(/<(script|style)>[\s\S]*?<\/\1>/g,"");
   if(path.endsWith("/Logo.astro"))text=text.replace("import { site } from '../../site'","const site={logo:'/static/images/go-event-dj-logo.svg'}");
-  if(path.endsWith("/Arrow.astro"))text=text.replace(/style=\{[^}]+\}[^}]*\}/,'class={angle===90?"arrow-down":"arrow-out"}');
+  if(path.endsWith("/Arrow.astro"))text=text.replace(/style=\{[^}]+\}[^}]*\}/,'class={angle===-90?"arrow-up":angle===90?"arrow-down":"arrow-out"}');
   if(path.endsWith("/Sleeve.astro"))text=text.replaceAll("/images/sam.webp","/static/images/sam.webp");
   return text;
 }

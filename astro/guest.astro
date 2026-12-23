@@ -1,6 +1,7 @@
 ---
 import Frame from "./Frame.astro"
-import Rail from "./Rail.astro"
+import RecordSection from "./RecordSection.astro"
+import Track from "./Track.astro"
 import Arrow from "@site/src/components/record/Arrow.astro"
 import Intro from "./Intro.astro"
 ---
@@ -68,22 +69,24 @@ import Intro from "./Intro.astro"
       <a class="line queue-jump" href="#queue">See the queue <Arrow angle={90} size={18}/></a>
       </Intro>
     </section>
-    <section id="queue" class="tracks hidden" aria-label="Song Queue">
-      <Rail label="Guest favorites" title="Song Queue">
-      <div class="queue-tabs" role="group" aria-label="Show Songs">
+    <RecordSection id="queue" collapsed label="Guest requests" heading="Song queue.">
+      <div slot="intro" class="index-tabs" role="group" aria-label="Show Songs">
         <button type="button" data-filter="queue" aria-pressed="true">In the Queue</button>
         <button type="button" data-filter="played" aria-pressed="false">Played</button>
       </div>
-      </Rail>
-      <div id="requests-list"></div>
-    </section>
-    <section class="quotes connection-panel hidden" id="external-links" aria-label="Go Event DJ Links">
-      <div class="hook">Enjoying the music<span>?</span></div>
-      <div class="tiprow" id="guest-link-buttons"></div>
-      <div id="booking-link" class="booking-link"></div>
-      <div id="social-links" class="social-links hidden"><h3>Connect With Us</h3>
-<div class="social-row" id="custom-link-buttons"></div></div>
-    </section>
+      <div id="requests-list" class="request-list"></div>
+    </RecordSection>
+    <Track />
+    <template id="vote-up"><Arrow angle={-90}/></template>
+    <template id="vote-down"><Arrow angle={90}/></template>
+    <template id="link-arrow"><Arrow angle={-45}/></template>
+    <RecordSection variant="answers" id="external-links" collapsed label="Go Event DJ" heading="Enjoying the music?">
+      <div slot="intro" id="booking-link"></div>
+      <div class="service-list" id="guest-link-buttons"></div>
+      <div id="social-links" class="social-links hidden"><h3 class="eyebrow">Connect with us</h3>
+        <div class="social-row" id="custom-link-buttons"></div>
+      </div>
+    </RecordSection>
   </div>
 </main>
 </Frame>

@@ -17,8 +17,8 @@ try {
         const accepted = {...manualSong, id:3, title:'Accepted song', status:'accepted', votes:0};
         const played = {...manualSong, id:4, title:'Played song', status:'played'};
         let requests = [song, manualSong, accepted, played];
-        let submitted;
-        const page = await browser.newPage({viewport: {width, height: 850}, isMobile: width < 768, reducedMotion: 'reduce'});
+        let submitted, vote;
+        const page = await browser.newPage({viewport: {width, height: 850}, isMobile: width < 768, colorScheme: width === 390 || width === 1440 ? 'dark' : 'light', reducedMotion: 'reduce'});
         const localCover = new URL('../public_html/static/images/favicon-96x96.png', import.meta.url);
         await page.route(song.artwork_url, async route => route.fulfill({contentType:'image/png', body:await readFile(localCover)}));
         await page.route('http://fixture.test/**', async route => {
@@ -29,6 +29,11 @@ try {
                 links: {booking_url:'https://example.org/book', tip_url:'https://example.org/tip', review_url:'https://example.org/review',
                     contact_url:'https://example.org/contact', custom_links:[{label:'Instagram', url:'https://instagram.com/example'}]}
             }});
+            if (path === '/api/requests/3/vote') {
+                vote = route.request().postDataJSON().direction;
+                requests = requests.map(item => item.id === 3 ? {...item, my_vote:vote, votes:vote} : item);
+                return route.fulfill({json:{ok:true}});
+            }
             if (path === '/api/requests') {
                 submitted = route.request().postDataJSON();
                 return route.fulfill({json:{ok:true, duplicate:true, status:'pending'}});
@@ -66,13 +71,29 @@ try {
         const send = page.locator('#submit-btn');
         assert.ok(await name.isHidden() && await note.isHidden() && await send.isHidden());
         const queue = page.locator('#requests-list');
+        assert.ok(await queue.evaluate(node => {
+            const style = selector => getComputedStyle(node.querySelector(selector));
+            const theme = getComputedStyle(node);
+            return style('.song-title').fontFamily.includes('DM Sans')
+                && style('.vote-score').fontFamily.includes('Montserrat')
+                && style('.queue-tools button').width === theme.getPropertyValue('--touch-size').trim();
+        }));
         const titles = queue.locator('.song-title');
         assert.deepEqual(await titles.allTextContents(), [accepted.title, song.title, manualSong.title]);
         const playedTab = page.getByRole('button', {name:'Played', exact:true});
         const queueTab = page.getByRole('button', {name:'In the Queue', exact:true});
         await playedTab.click();
         assert.deepEqual(await titles.allTextContents(), [played.title]);
+        assert.equal(await queue.getByRole('button').count(), 0);
         await queueTab.click();
+        for (const [direction, label] of [[1,'Upvote'],[-1,'Downvote']]) {
+            const button = queue.getByRole('button',{name:label+' '+accepted.title});
+            await button.press('Enter');
+            await queue.locator('button[aria-pressed="true"]:disabled').first().waitFor();
+            await page.waitForFunction(label=>document.querySelector('#requests-list button[aria-pressed="true"]')?.ariaLabel.startsWith(label),label);
+            assert.equal(vote, direction);
+            assert.equal(await queue.locator('.vote-score').first().textContent(), String(direction));
+        }
         assert.equal(await queueTab.getAttribute('aria-pressed'), 'true');
         await search.fill('Candy');
         const choose = page.getByRole('button', {name:'Choose '+song.title+' by '+song.artist});
@@ -104,12 +125,12 @@ try {
         assert.equal(await queue.locator('.store-badge').count(), 1);
         assert.equal(await queue.locator('.store-badge').getAttribute('href'), song.store_url);
         assert.equal(await queue.locator('.store-badge img').evaluate(e => e.getBoundingClientRect().height), 16);
-        assert.equal(await page.locator('#booking-link a').evaluate(e => e.offsetWidth === e.parentElement.clientWidth), true);
-        assert.equal(await page.locator('.tiprow').getByRole('link').count(), 3);
+        assert.ok(await page.getByRole('link',{name:'Book Go Event DJ'}).isVisible());
+        assert.equal(await page.locator('#guest-link-buttons').getByRole('link').count(), 3);
         assert.equal(await page.getByRole('link', {name:'Instagram'}).count(), 1);
         assert.equal(await page.locator('#presence-count').textContent(), '1 active');
-        assert.ok(await page.getByRole('button', {name:'Upvote '+song.title}).locator('use[href$="#thumb-up"]').count());
-        assert.ok(await page.getByRole('button', {name:'Downvote '+song.title}).locator('use[href$="#thumb-down"]').count());
+        assert.ok(await page.getByRole('button', {name:'Upvote '+song.title}).locator('svg.arrow-up').count());
+        assert.ok(await page.getByRole('button', {name:'Downvote '+song.title}).locator('svg.arrow-down').count());
         await name.fill('Sam');
         await note.fill('For the anniversary couple');
         await page.getByRole('button', {name:'Change Song'}).click();
@@ -127,14 +148,14 @@ try {
         assert.ok(await send.isHidden());
         requests = [{...song,status:'accepted'}, manualSong, accepted, played];
         await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
-        await page.waitForFunction(title => [...document.querySelectorAll('.request')].some(row =>
-            row.querySelector('.song-title').textContent === title && row.querySelector('.song-status.accepted')), song.title);
+        await page.waitForFunction(title => [...document.querySelectorAll('#requests-list .queue-card')].some(row =>
+            row.querySelector('.song-title').textContent === title && row.querySelector('[data-position]').textContent.endsWith(' / accepted')), song.title);
         assert.deepEqual(await titles.allTextContents(), [song.title, accepted.title, manualSong.title]);
         const failedCover = route => route.abort();
         await page.route(song.artwork_url, failedCover);
         await page.reload();
-        await page.locator('.request').first().scrollIntoViewIfNeeded();
-        await page.waitForFunction(() => document.querySelector('.request .music-tile') && !document.querySelector('.store-badge'));
+        await page.locator('#requests-list .queue-card').first().scrollIntoViewIfNeeded();
+        await page.waitForFunction(() => document.querySelector('#requests-list .music-tile') && !document.querySelector('.store-badge'));
         await search.fill('Candy');
         await choose.waitFor();
         await result.scrollIntoViewIfNeeded();

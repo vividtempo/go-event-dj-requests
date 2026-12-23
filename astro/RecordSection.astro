@@ -1,11 +1,11 @@
 ---
 /** Slot-based versions of Record's Services and Questions sections.
  * The renderer takes their scoped rules from the website checkout. */
-const {variant = "studio", heading, label, id, hidden = false} = Astro.props
+const {variant = "studio", heading, label, id, hidden = false, collapsed = false} = Astro.props
 const title = id + "-title"
 ---
 {variant === "studio" ? (
-  <section class="studio" id={id} aria-labelledby={title}>
+  <section class:list={["studio",{hidden:collapsed}]} id={id} aria-labelledby={title}>
     <div class="studio-body">
       <div class="studio-intro">
         <div class="studio-title">
@@ -22,7 +22,7 @@ const title = id + "-title"
     <slot name="after" />
   </section>
 ) : (
-  <section class="answers" id={id} aria-labelledby={title} hidden={hidden}>
+  <section class:list={["answers",{hidden:collapsed}]} id={id} aria-labelledby={title} hidden={hidden}>
     <div class="heading">
       <p class="eyebrow">{label} <slot name="label" /></p>
       <h2 class="display" id={title}>{heading}</h2>

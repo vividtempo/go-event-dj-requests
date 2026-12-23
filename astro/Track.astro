@@ -1,0 +1,14 @@
+---
+const { controls = false } = Astro.props
+---
+<template id="record-track">
+  <article class="request-row queue-card">
+    <div class="track-heading">
+      <span class="eyebrow" data-position></span>
+      <div class="request-tools queue-tools"></div>
+    </div>
+    <div class="track-info"></div>
+    {controls && <div class="track-notes"></div>}
+    {controls && <div class="record-actions"></div>}
+  </article>
+</template>

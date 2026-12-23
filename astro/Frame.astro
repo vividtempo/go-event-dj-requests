@@ -1,4 +1,5 @@
 ---
+import Arrow from "@site/src/components/record/Arrow.astro"
 import Mast from "./Mast.astro"
 const {page, title, scripts} = Astro.props
 ---
@@ -25,7 +26,7 @@ const {page, title, scripts} = Astro.props
     {(page==="guest"||page==="admin") && <footer class="end">
       <span>Go Event DJ</span>
       <span>{page==="guest"?"Music requests are subject to DJ discretion.":"Vivid Tempo LLC"}</span>
-      <a class="line" href="#main">Back to top ↑</a>
+      <a class="line" href="#main">Back to top <Arrow angle={-90} size={18}/></a>
     </footer>}
   </body>
 </html>
