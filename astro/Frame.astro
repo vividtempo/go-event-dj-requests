@@ -26,6 +26,7 @@ const {page, title, scripts} = Astro.props
     {(page==="guest"||page==="admin") && <footer class="end">
       <span>Go Event DJ</span>
       <span>{page==="guest"?"Music requests are subject to DJ discretion.":"Vivid Tempo LLC"}</span>
+      {page==="guest" && <a href="https://www.gobizflow.com/">Website development by GoBizFlow</a>}
       <a class="line" href="#main">Back to top <Arrow angle={-90} size={18}/></a>
     </footer>}
   </body>
