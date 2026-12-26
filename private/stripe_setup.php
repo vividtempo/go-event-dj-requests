@@ -56,7 +56,7 @@ function tip_setup(array $data): array {
     $base=rtrim(conf()['base_url']??'','/');
     if(!str_starts_with($base,'https://'))err(400,'Configure the app HTTPS address first.');
     tip_install_sdk();require_once tip_sdk_file();
-    $client=new \Stripe\StripeClient(['api_key'=>$c['secret_key'],'max_network_retries'=>0]);
+    $client=new \Stripe\StripeClient(['api_key'=>$c['secret_key'],'stripe_version'=>'2026-11-18.endive','max_network_retries'=>0]);
     // Verify reconciliation access before changing the saved configuration.
     try {
         $client->paymentIntents->all(['limit'=>1]);
@@ -80,7 +80,7 @@ function tip_setup(array $data): array {
     tip_sync_schema();
     $c['tax_mode']='none';$c['enabled']=false;tip_save_private($c);
     if($live && empty($c['webhook_secret'])){
-        $hook=$client->webhookEndpoints->create(['url'=>$base.'/api/stripe/webhook','api_version'=>\Stripe\Util\ApiVersion::CURRENT,
+        $hook=$client->webhookEndpoints->create(['url'=>$base.'/api/stripe/webhook','api_version'=>'2026-11-18.endive',
             'description'=>$live?'Go Event DJ live tips':'Go Event DJ sandbox tips','metadata'=>['ged_integration'=>'embedded_tips'],
             'enabled_events'=>['checkout.session.completed','checkout.session.async_payment_succeeded','checkout.session.async_payment_failed','checkout.session.expired','charge.refunded','charge.dispute.created','charge.dispute.updated','charge.dispute.closed']],
             ['idempotency_key'=>'ged-tip-webhook-'.hash('sha256',$base.':'.$account->id.':'.$mode)]);

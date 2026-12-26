@@ -20,3 +20,7 @@ jobs:
           for script in public_html/static/*.js public_html/dj-sw.js; do
             node --check "$script"
           done
+      - name: Verify bundled Stripe SDK and simulated payments
+        run: |
+          php tools/prepare-stripe.php
+          php tests/stripe-tips.php

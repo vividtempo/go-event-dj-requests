@@ -28,4 +28,4 @@ Use the existing Cloudways Git deployment for Go Event DJ Requests, not the sepa
 
 The owner’s screenshot shows a confirmed $20 sandbox tip and corresponding event analytics. Local checks cover webhook signatures and reconciliation, payment-mode isolation, the request indicator, analytics identity, and the corrected confirmation UI. No additional sandbox payments or live charges were created during the live-mode update. Actual live activation still requires the owner's live keys.
 
-Before switching an existing installation, install the new Composer dependencies or run the SDK installation step in the staged release and verify `tip_ready()` with test credentials. Keep the prior SDK directory for rollback. Do not overwrite payment settings.
+Before switching an existing installation, install the new Composer dependencies or run `php tools/prepare-stripe.php` in the staged release and verify `tip_ready()` with test credentials. Keep the prior SDK directory for rollback. Do not overwrite payment settings.
