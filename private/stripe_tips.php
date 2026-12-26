@@ -15,7 +15,7 @@ function tip_saved_config_file(): string {
     return $dir.'/ged-stripe-sandbox.php';
 }
 function tip_sdk_file(): string {
-    return is_file(__DIR__.'/vendor/autoload.php') ? __DIR__.'/vendor/autoload.php' : __DIR__.'/stripe-php/init.php';
+    return is_file(__DIR__.'/vendor/autoload.php') ? __DIR__.'/vendor/autoload.php' : __DIR__.'/stripe-php-24.0.0/init.php';
 }
 function tip_live(): bool { return (tip_config()['mode']??'test')==='live'; }
 function tip_express(): bool { return (tip_config()['checkout_flow']??'')==='express'; }
@@ -47,7 +47,7 @@ function tip_require_ready(): void {
 function tip_stripe(): \Stripe\StripeClient {
     if (!tip_keys_match(tip_config())) throw new RuntimeException('Stripe key mode mismatch');
     require_once tip_sdk_file();
-    return new \Stripe\StripeClient(['api_key'=>tip_config()['secret_key'], 'max_network_retries'=>2]);
+    return new \Stripe\StripeClient(['api_key'=>tip_config()['secret_key'], 'stripe_version'=>'2026-11-18.endive', 'max_network_retries'=>2]);
 }
 function tip_csrf(string $guest): string {
     return hash_hmac('sha256','tip:'.$guest,conf()['app_secret']);

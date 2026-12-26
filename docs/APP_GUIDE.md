@@ -2,7 +2,7 @@
 
 ## What this is
 
-A small PHP 8.1+ / MySQL app hosted on Cloudways. Repository: `vividtempo/go-event-dj-requests`, branch `main`. Public domain: `requests.goeventdj.com`. GitHub contains the implementation and documentation; private credentials live only on the server.
+A small PHP 8.3+ / MySQL app hosted on Cloudways. Repository: `vividtempo/go-event-dj-requests`, branch `main`. Public domain: `requests.goeventdj.com`. GitHub contains the implementation and documentation; private credentials live only on the server.
 
 ## Main pages
 

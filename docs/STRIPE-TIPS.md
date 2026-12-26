@@ -14,7 +14,7 @@ Each attempt is saved before contacting Stripe and uses a stable idempotency key
 
 The additive `livemode` column marks existing tips as sandbox. The app applies migration 004 only if the column is absent. Live tip totals, rankings and request indicators exclude sandbox payments. Sandbox and live credentials cannot be mixed. No tax is added, as requested. USD amounts are fixed; Adaptive Pricing is disabled.
 
-The official Stripe PHP SDK 23.1.0 uses API version 2026-11-18.endive. The bundled official archive is checked against SHA-256 `4e33bf6a59e8b148a3fa47541c3e81d8181e9d651c24f137074cde5f6fbc54db` before installation. Composer is also supported. Stripe.js loads from Stripe.
+The app pins Stripe PHP SDK 24.0.0 to API version 2026-11-18.endive. The bundled official archive is checked against SHA-256 `fa96358f3bed9f37e3d5bab8eed63fdcaa07db88aae9b24b44aa030d48263db5` before installation. Composer is also supported. Stripe.js loads from Stripe.
 
 ## Event dashboard
 
@@ -27,3 +27,5 @@ Only the authenticated DJ queue receives a `has_tip` flag and displays a small â
 Use the existing Cloudways Git deployment for Go Event DJ Requests, not the separate planner app. Preserve the public_html/private layout and existing private config. The owner authorized deployment to the actual request app for testing and subsequently requested live mode.
 
 The ownerâ€™s screenshot shows a confirmed $20 sandbox tip and corresponding event analytics. Local checks cover webhook signatures and reconciliation, payment-mode isolation, the request indicator, analytics identity, and the corrected confirmation UI. No additional sandbox payments or live charges were created during the live-mode update. Actual live activation still requires the owner's live keys.
+
+Before switching an existing installation, install the new Composer dependencies or run the SDK installation step in the staged release and verify `tip_ready()` with test credentials. Keep the prior SDK directory for rollback. Do not overwrite payment settings.

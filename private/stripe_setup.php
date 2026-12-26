@@ -4,12 +4,12 @@ if(!function_exists('sql')){http_response_code(404);exit;}
 
 function tip_install_sdk(): void {
     if(is_file(tip_sdk_file()))return;
-    $archive=__DIR__.'/stripe-php-23.1.0.tar.gz';
-    if(!is_file($archive)||!hash_equals('4e33bf6a59e8b148a3fa47541c3e81d8181e9d651c24f137074cde5f6fbc54db',hash_file('sha256',$archive)))throw new RuntimeException('SDK archive integrity check failed');
+    $archive=__DIR__.'/stripe-php-24.0.0.tar.gz';
+    if(!is_file($archive)||!hash_equals('fa96358f3bed9f37e3d5bab8eed63fdcaa07db88aae9b24b44aa030d48263db5',hash_file('sha256',$archive)))throw new RuntimeException('SDK archive integrity check failed');
     $dir=__DIR__.'/stripe-install-'.bin2hex(random_bytes(8));
     if(!mkdir($dir,0700))throw new RuntimeException('SDK storage unavailable');
     $tar=new PharData($archive);$tar->extractTo($dir);
-    if(!rename($dir.'/stripe-php-23.1.0',__DIR__.'/stripe-php'))throw new RuntimeException('SDK installation failed');
+    if(!rename($dir.'/stripe-php-24.0.0',__DIR__.'/stripe-php-24.0.0'))throw new RuntimeException('SDK installation failed');
     rmdir($dir);
 }
 function tip_save_private(array $config): void {
