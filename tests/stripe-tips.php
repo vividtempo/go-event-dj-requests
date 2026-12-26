@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-require __DIR__.'/../private/stripe-php/init.php';
+require __DIR__.'/../private/stripe-php-24.0.0/init.php';
 class TestHttpError extends RuntimeException {}
 function err(int $status,string $msg): never { throw new TestHttpError($msg,$status); }
 function conf(): array {return $GLOBALS['cfg'];}
