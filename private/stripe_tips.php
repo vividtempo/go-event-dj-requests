@@ -175,6 +175,7 @@ require_once __DIR__.'/stripe_express.php';
 function tip_webhook(string $raw,string $signature): void {
     $c=tip_config();
     require_once tip_sdk_file();
+    if (!str_starts_with($c['webhook_secret']??'','whsec_')) err(503,'Webhook unavailable.');
     try { $event=\Stripe\Webhook::constructEvent($raw,$signature,$c['webhook_secret']??'')->toArray(); }
     catch (\UnexpectedValueException|\Stripe\Exception\SignatureVerificationException $e) { err(400,'Invalid webhook signature.'); }
     if (($event['livemode']??null)!==tip_live()) err(400,'Webhook mode mismatch.');
@@ -184,6 +185,18 @@ function tip_webhook(string $raw,string $signature): void {
     if (in_array($type,['checkout.session.completed','checkout.session.async_payment_succeeded','checkout.session.async_payment_failed','checkout.session.expired'],true)) {
         $id=$object['metadata']['ged_tip_id']??'';
         if ($id!=='') tip_reconcile($id,$object['id']);
+    } elseif (in_array($type,['payment_intent.succeeded','payment_intent.payment_failed','payment_intent.processing','payment_intent.canceled'],true)) {
+        // Direct wallet tips have no Checkout Session. Never trust the delivered
+        // payment status. Re-read the attached intent and validate attribution.
+        $id=$object['metadata']['ged_tip_id']??'';
+        if (is_string($id) && $id!=='') {
+            $tip=sql('SELECT * FROM tips WHERE id=?',[$id])->fetch();
+            if ($tip && !$tip['checkout_session']) {
+                if (!$tip['payment_intent'] || $tip['payment_intent']!==($object['id']??null))
+                    throw new RuntimeException('Payment attribution mismatch');
+                tip_intent_reconcile($tip);
+            }
+        }
     } elseif ($type==='charge.refunded'||str_starts_with($type,'charge.dispute.')) {
         $pi=$object['payment_intent']??null;
         if ($pi) {

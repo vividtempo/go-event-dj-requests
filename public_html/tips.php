@@ -9,6 +9,11 @@ if (PHP_SAPI==='cli' && defined('GED_TIP_RECONCILE')) {
         sql('UPDATE tip_reconciliation_runs SET started_at=? WHERE id=1',[time()]);
         $result=tip_sync_batch();
         sql('UPDATE tip_reconciliation_runs SET finished_at=?,checked_count=?,failed_count=? WHERE id=1',[time(),$result['checked'],$result['failed']]);
+        // A zero checked count can also mean that every row is cooling down.
+        // Only an empty recovery window permits the scheduler to sleep.
+        if (!$result['failed']) {
+            $result['idle']=tip_recovery_empty();
+        }
         echo json_encode($result).PHP_EOL;exit($result['failed']?1:0);
     } catch(Throwable $e){fwrite(STDERR,'Tip reconciliation failed: '.get_class($e).PHP_EOL);exit(1);}
 }

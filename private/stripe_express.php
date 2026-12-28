@@ -72,6 +72,10 @@ function tip_sync_one(array $tip): bool {
     else tip_intent_create($tip); // Recover a create response lost before persisting its ID.
     return true;
 }
+function tip_recovery_empty(): bool {
+    return sql('SELECT 1 FROM tips WHERE livemode=? AND created_at>? LIMIT 1',
+        [(int)tip_live(),time()-180*86400])->fetchColumn()===false;
+}
 function tip_sync_batch(): array {
     tip_require_ready();$live=(int)tip_live();$now=time();$done=0;$failed=0;
     $rows=sql("SELECT t.* FROM tips t LEFT JOIN tip_reconciliation r ON r.tip_id=t.id

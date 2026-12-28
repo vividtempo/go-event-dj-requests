@@ -121,6 +121,16 @@ check($etip['checkout_session']===null&&$efirst['flow']==='express','direct Paym
 tip_sync_one($etip);check(sql('SELECT paid_at FROM tips WHERE id=?',[$etip['id']])->fetchColumn()===null,'pending is never paid');
 check(!tip_sync_one($etip),'status verification is throttled');
 $http->intents[$eid]['status']='succeeded';$http->intents[$eid]['amount_received']=500;
+rejects(fn()=>deliver('evt_no_secret','payment_intent.succeeded',$http->intents[$eid]),503);
+$cfg['stripe']['webhook_secret']='whsec_fixture';
+try{deliver('evt_wrong_intent','payment_intent.succeeded',array_replace($http->intents[$eid],['id'=>'pi_wrong']));throw new LogicException('wrong intent accepted');}
+catch(RuntimeException $e){check($e->getMessage()==='Payment attribution mismatch','wrong intent rejected');}
+check(!sql('SELECT id FROM stripe_webhook_events WHERE id=?',['evt_wrong_intent'])->fetch(),'wrong intent not acknowledged');
+deliver('evt_direct','payment_intent.succeeded',$http->intents[$eid]);
+deliver('evt_direct','payment_intent.succeeded',$http->intents[$eid]);
+check(sql('SELECT paid_at FROM tips WHERE id=?',[$etip['id']])->fetchColumn()!==null,'direct webhook confirms tip without browser');
+check((int)sql('SELECT COUNT(*) FROM stripe_webhook_events WHERE id=?',['evt_direct'])->fetchColumn()===1,'direct webhook idempotent');
+unset($cfg['stripe']['webhook_secret']);
 tip_intent_reconcile($etip);tip_intent_reconcile($etip);
 check(sql('SELECT paid_at FROM tips WHERE id=?',[$etip['id']])->fetchColumn()!==null,'verified success is recorded without webhook');
 check(tip_create($edata,guest())['status']==='paid','paid intent cannot be created again');
@@ -159,4 +169,7 @@ $liveIntent['status']='succeeded';$liveIntent['amount_received']=500;
 tip_sync_one($liveTip);
 check(tip_analytics(1)['summary']['total_tips']===500,'live express confirmation records only live tips');
 rejects(fn()=>tip_create([...$liveData,'sandbox'=>true],guest()),409);
+check(!tip_recovery_empty(),'recent paid tips remain eligible for reconciliation');
+sql('UPDATE tips SET created_at=? WHERE livemode=1',[time()-181*86400]);
+check(tip_recovery_empty(),'old tips and other modes cannot keep the container awake');
 echo "$checks Stripe integration checks passed\n";
